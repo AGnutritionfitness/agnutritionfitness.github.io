@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-07b';
+window.AG_VERSION='2026-12-07c';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -469,10 +469,10 @@ var CYCLE_M = [
 ];
 var CYCLE = CYCLE_H;
 /* Género de la experiencia: la rutina, el color y los textos cambian si la usuaria es mujer.
-   A las clientas que ya estaban en el programa se les aplica desde el lunes siguiente (wmFrom), no a mitad de semana. */
+   Para toda usuaria mujer se aplica desde el momento en que abre la app (wmFrom = hoy). */
 var C_ACC='#e0a81c', C_RED='#c8202b', C_REDHI='#ea3a45';
 function nextMonday(){ return addDays(weekStartDate(todayIso()),7); }
-function ensureWm(){ var p=S.profile; if(p && p.sex==='m' && !p.wmFrom){ p.wmFrom=nextMonday(); persist(); } }
+function ensureWm(){ var p=S.profile; if(p && p.sex==='m' && (!p.wmFrom || p.wmFrom>todayIso())){ p.wmFrom=todayIso(); persist(); } }
 function wmOn(){
   if(!S.profile) return draft.sex==='m';
   var p=S.profile; return p.sex==='m' && (!p.wmFrom || todayIso()>=p.wmFrom);
