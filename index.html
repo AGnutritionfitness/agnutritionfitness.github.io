@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-07d';
+window.AG_VERSION='2026-12-07e';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -294,7 +294,6 @@ document.title = BRAND+': programa de 3 meses';
 function contactDigits(){ var d=String(CONTACT_PHONE).replace(/\D/g,''); return (/x/i.test(CONTACT_PHONE)||d.length!==10)?'':d; }
 function waWho(){ var n=(S&&S.profile&&S.profile.name||'').trim().replace(/\s+/g,' '); return n ? n.replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase();}) : ''; }
 function waLink(text){ var d=contactDigits(), w=waWho(); return d ? 'https://wa.me/'+COUNTRY+d+'?text='+encodeURIComponent((w?w+': ':'')+(text||'')) : ''; }
-function contactLine(){ return CONTACT_NAME+' | Tel. '+CONTACT_PHONE+(CONTACT_EMAIL?' | '+CONTACT_EMAIL:''); }
 function loadLogo(){
   if(!LOGO) return;
   var im=new Image();
@@ -1383,7 +1382,7 @@ function renderMain(){
   else if(ui.tab==='dieta') h+=viewDieta();
   else h+=viewAvance();
   var wl = waLink('Hola, tengo una duda sobre mi programa de '+BRAND+'.');
-  h+='<div class="card flat" style="text-align:center;margin-top:8px"><div class="chips" style="justify-content:center"><button class="chip" data-a="guide">Guía de bienvenida</button><button class="chip" data-a="howto">Cómo usar la app</button>'+shopChip()+(wl?'<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="'+wl+'" target="_blank" rel="noopener">Escribir a '+esc(CONTACT_NAME)+'</a>':'')+'</div><p class="small muted" style="margin-top:10px">Dudas: '+esc(contactLine())+'</p></div>';
+  h+='<div class="card flat" style="text-align:center;margin-top:8px"><div class="chips" style="justify-content:center"><button class="chip" data-a="guide">Guía de bienvenida</button><button class="chip" data-a="howto">Cómo usar la app</button>'+shopChip()+(wl?'<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="'+wl+'" target="_blank" rel="noopener">Escribir a '+esc(CONTACT_NAME)+'</a>':'')+'</div></div>';
   h+='<p class="foot">¿Dudas o algo no se siente bien? Escríbele directo a tu nutriólogo, está aquí para ti. Si sientes dolor de articulación, mareo o malestar, detente y contáctalo.</p>';
   h+='<nav class="nav" aria-label="Secciones"><div class="in in5">';
   [['hoy','Hoy'],['rutina','Rutina'],['dieta','Dieta'],['avance','Avance']].forEach(function(t){
@@ -2256,7 +2255,7 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Próximamente.',text:'Asesoría 1 a 1, proteínas y suplementos, accesorios y ropa deportiva. Toca la que te interese y te avisamos cuando esté lista.'});
 
   B.push({t:'h2',text:'El siguiente nivel'});
-  B.push({t:'p',text:'Al cerrar tus 3 meses ya sabes cuidarte: tienes la base. Si quieres ir más lejos, el siguiente paso es el plan de seguimiento personalizado: un plan hecho para ti, con lo que aprendimos de tu proceso.'+' Dudas o seguimiento: '+contactLine()+'.'});
+  B.push({t:'p',text:'Al cerrar tus 3 meses ya sabes cuidarte: tienes la base. Si quieres ir más lejos, el siguiente paso es el plan de seguimiento personalizado: un plan hecho para ti, con lo que aprendimos de tu proceso.'});
 
   B.push({t:'box',text:(gen?'Tu primer paso: responde las 5 preguntas de la app y toca el Día 1 ('+first+'). ':'Tu primer paso hoy: toca el Día 1 ('+first+'). ')+'Tómate fotos, mide tu cintura, toma tu primer vaso de agua y marca tu sesión. Ese es el primer peldaño.'});
   B.push({t:'note',text:'¿Dudas o algo no se siente bien? Escríbele directo a tu nutriólogo, está aquí para ti. Si sientes dolor de articulación, mareo o malestar, detente y contáctalo.'});
