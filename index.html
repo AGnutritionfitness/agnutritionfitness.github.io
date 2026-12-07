@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-07c';
+window.AG_VERSION='2026-12-07d';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -1281,7 +1281,7 @@ function renderOnboarding(){
        '<button class="btn block" data-a="start">Empezar mi programa</button>'+
        '<button class="btn ghost block" data-a="welcomeInfo" style="margin-top:10px">Ver cómo funciona el programa</button>'+
        '<div class="tipbox"><b>Para no perder tu avance:</b> ábrela en Safari (no dentro de WhatsApp) y agrégala a tu pantalla de inicio (botón Compartir de Safari → "Agregar a pantalla de inicio"). Después ábrela siempre desde su ícono.</div></div>'+
-       '<p class="foot">Cada kilo es un peldaño. Tus datos se guardan solo en este teléfono.<br>Dudas: '+esc(contactLine())+'</p>';
+       '<p class="foot">Cada kilo es un peldaño. Tus datos se guardan solo en este teléfono.</p>';
     return h;
   }
   h+=prog();
@@ -1936,7 +1936,7 @@ function planBlocks(wk){
   var rows=[]; for(var i=0;i<7;i++) rows.push([DAYS7[i],'','','','']);
   B.push({t:'grid',head:['Día','Sesión','Agua (vasos)','Sueño (h)','Notas'],rows:rows,w:[30,34,34,30,54]});
   B.push({t:'p',text:'Peso de la semana: ________ kg     Meta de la semana: '+PLAN.curve(wk-1<0?0:wk).toFixed(1)+' kg'});
-  B.push({t:'small',text:'¿Dudas o algo no se siente bien? Escríbele directo a tu nutriólogo, está aquí para ti: '+contactLine()+'. Si sientes dolor de articulación, mareo o malestar, detente y contáctalo.'});
+  B.push({t:'small',text:'¿Dudas o algo no se siente bien? Escríbele directo a tu nutriólogo, está aquí para ti. Si sientes dolor de articulación, mareo o malestar, detente y contáctalo.'});
   return B;
 }
 function makePDF(B){
@@ -2259,7 +2259,7 @@ function welcomeBlocks(){
   B.push({t:'p',text:'Al cerrar tus 3 meses ya sabes cuidarte: tienes la base. Si quieres ir más lejos, el siguiente paso es el plan de seguimiento personalizado: un plan hecho para ti, con lo que aprendimos de tu proceso.'+' Dudas o seguimiento: '+contactLine()+'.'});
 
   B.push({t:'box',text:(gen?'Tu primer paso: responde las 5 preguntas de la app y toca el Día 1 ('+first+'). ':'Tu primer paso hoy: toca el Día 1 ('+first+'). ')+'Tómate fotos, mide tu cintura, toma tu primer vaso de agua y marca tu sesión. Ese es el primer peldaño.'});
-  B.push({t:'note',text:'¿Dudas o algo no se siente bien? Escríbele directo a tu nutriólogo, está aquí para ti: '+contactLine()+'. Si sientes dolor de articulación, mareo o malestar, detente y contáctalo.'});
+  B.push({t:'note',text:'¿Dudas o algo no se siente bien? Escríbele directo a tu nutriólogo, está aquí para ti. Si sientes dolor de articulación, mareo o malestar, detente y contáctalo.'});
   return B;
 }
 function blocksToHtml(B){
@@ -2339,7 +2339,6 @@ function renderHowTo(){
   h+=stepBlock(5,'Activa tus recordatorios',null,['Te avisan 4 veces al día: agua y revisar tus pasos.','Toca el botón. Cuando se descargue el archivo, ábrelo y toca "Agregar todo" en tu calendario.'],null,null,
     DL?'<button class="btn alt block" data-a="dlics" style="margin-top:10px">Agregar recordatorios al calendario</button>':null);
   h+='<button class="btn block" data-a="howtoDone" style="margin-top:6px">'+(first?'Entendido, empezar':'Cerrar')+'</button>';
-  h+='<p class="foot">Dudas: '+esc(contactLine())+'</p>';
   return h;
 }
 /* Pantalla Tienda: tres categorías en "Próximamente". El botón abre WhatsApp con el mensaje ya escrito para que AG sepa quién quiere que le avisen. */
@@ -2360,7 +2359,6 @@ function renderShop(){
        (wl?'<a class="btn alt block" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="'+wl+'" target="_blank" rel="noopener">Avísame cuando esté lista</a>':'')+'</div>';
   });
   h+='<button class="btn ghost block" data-a="shopClose" style="margin-top:6px">Volver a mi app</button>';
-  h+='<p class="foot">Dudas: '+esc(contactLine())+'</p>';
   return h;
 }
 /* ===== Fotos de progreso: 12 semanas × 3 ángulos (frente, perfil, cara) + la foto 13 "Mi nuevo yo".
@@ -2624,7 +2622,6 @@ function renderAccessGate(){
   h+='<button class="btn block" data-a="checkAccess">Entrar</button>';
   var wl = waLink('Hola, no tengo mi código de acceso de '+BRAND+'.');
   if(wl) h+='<a class="btn ghost block" style="margin-top:10px;text-decoration:none;display:flex;align-items:center;justify-content:center" href="'+wl+'" target="_blank" rel="noopener">No tengo mi código</a>';
-  h+='<p class="foot">Dudas: '+esc(contactLine())+'</p>';
   return h;
 }
 function render(){
