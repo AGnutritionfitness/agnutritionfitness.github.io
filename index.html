@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-10-11j';
+window.AG_VERSION='2026-12-07a';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -44,6 +44,8 @@ try{
   color-scheme:dark;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark; } }
+/* Mujer: negro con rosa. Solo cambia el color de acento; la tipografía y el estilo son los mismos. */
+:root[data-sex="m"]{--red:#d81b7a;--red-hi:#ff4f9a;--mustard:#ff7ab8;--mustard-dim:#7a2f52}
 *,*::before,*::after{box-sizing:border-box}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);background:#000}
@@ -452,18 +454,44 @@ function computePlan(p){
 /* ------------------------------------------------------------------ */
 /* Rutina: ciclo Jalón, Empuje, Pierna, Descanso activo                 */
 /* ------------------------------------------------------------------ */
-var CYCLE = [
+var CYCLE_H = [
   {k:'jalon',   n:'Jalón',           d:'Espalda, bíceps y antebrazo'},
   {k:'empuje',  n:'Empuje',          d:'Pecho, hombro y tríceps'},
   {k:'pierna',  n:'Pierna',          d:'Piernas y glúteo'},
   {k:'descanso',n:'Descanso activo', d:'Solo cardio, sin pesas'}
 ];
+/* Mujer: mismas 3 sesiones por semana y mismo patrón de días, pero con más glúteo y pierna, tren superior moderado y core. */
+var CYCLE_M = [
+  {k:'m_gluteo',  n:'Glúteo y cadera',        d:'Glúteo, cadera e isquiotibiales, con core'},
+  {k:'m_superior',n:'Superior ligero y core', d:'Espalda alta, hombro, pecho y tríceps, con core'},
+  {k:'m_pierna',  n:'Pierna completa',        d:'Cuádriceps, isquiotibiales, glúteo y pantorrilla'},
+  {k:'descanso',  n:'Descanso activo',        d:'Solo cardio, sin pesas'}
+];
+var CYCLE = CYCLE_H;
+/* Género de la experiencia: la rutina, el color y los textos cambian si la usuaria es mujer.
+   A las clientas que ya estaban en el programa se les aplica desde el lunes siguiente (wmFrom), no a mitad de semana. */
+var C_ACC='#e0a81c', C_RED='#c8202b', C_REDHI='#ea3a45';
+function nextMonday(){ return addDays(weekStartDate(todayIso()),7); }
+function ensureWm(){ var p=S.profile; if(p && p.sex==='m' && !p.wmFrom){ p.wmFrom=nextMonday(); persist(); } }
+function wmOn(){
+  if(!S.profile) return draft.sex==='m';
+  var p=S.profile; return p.sex==='m' && (!p.wmFrom || todayIso()>=p.wmFrom);
+}
+function applyGender(){
+  var f=wmOn();
+  CYCLE = f?CYCLE_M:CYCLE_H; TYSHORT = f?TYSHORT_M:TYSHORT_H;
+  C_ACC=f?'#ff7ab8':'#e0a81c'; C_RED=f?'#d81b7a':'#c8202b'; C_REDHI=f?'#ff4f9a':'#ea3a45';
+  try{ if(f) document.documentElement.setAttribute('data-sex','m'); else document.documentElement.removeAttribute('data-sex'); }catch(e){}
+}
+function sessTxt(){ return wmOn() ? 'Glúteo y cadera, Pierna completa y Superior ligero' : 'Jalón, Empuje y Pierna'; }
+function grpTxt(){ return wmOn() ? 'Cada semana empieza por la sesión que menos has trabajado; lo ideal es entrenar glúteo y pierna al menos 2 veces por semana' : 'Cada semana empieza por el grupo muscular que menos has trabajado; lo ideal es entrenar cada grupo al menos 2 veces por semana'; }
+
 /* Semana de 7 cuadritos: 0 Jalón, 1 Empuje, 2 Pierna, 3 Descanso activo (cardio), 4 Descanso total */
 var OFFC={k:'off',n:'Descanso total',d:'Sin pesas ni cardio. Tu cuerpo se recupera.'};
 function cyc(i){ return i===4?OFFC:(CYCLE[i]||CYCLE[0]); }
 /* Las primeras N sesiones del ciclo (Jalón, Empuje, Pierna, Cardio, Jalón, Empuje). Descansos separados; el domingo solo se junta con el sábado. */
 var WEEKPAT={3:[0,4,1,4,2,4,4],4:[0,1,4,2,3,4,4],5:[0,1,2,3,0,4,4],6:[0,1,2,3,0,1,4]};
-var DOW=['L','M','M','J','V','S','D'], DOWL=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'], TYSHORT=['Jalón','Empuje','Pierna','Cardio','Libre'];
+var DOW=['L','M','M','J','V','S','D'], DOWL=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'], TYSHORT_H=['Jalón','Empuje','Pierna','Cardio','Libre'], TYSHORT_M=['Glúteo','Torso','Pierna','Cardio','Libre'], TYSHORT=TYSHORT_H;
 function dowIdx(d){ return (new Date(d+'T12:00:00').getDay()+6)%7; }
 function weekStartDate(d){ return addDays(d,-dowIdx(d)); }
 /* Cada semana (desde ROT_FROM) arranca con el grupo muscular menos trabajado en las 4 semanas previas; el resto sigue el orden del ciclo. */
@@ -502,7 +530,7 @@ function weekBoxes(sel,wk){
     h+='<button type="button" class="'+(d===sel?'on ':'')+(d===t?'today ':'')+(did?'did ':'')+(miss?'miss ':'')+(pl>=3?'rest':'')+'" data-a="selDay" data-v="'+d+'" aria-label="'+DOWL[i]+': '+esc(cyc(pl).n)+'">'+
       '<span class="dw">'+DOW[i]+'</span><span class="dn">'+Number(d.slice(8))+'</span><span class="ty">'+TYSHORT[pl]+'</span>'+(did?'<span class="ck">✓</span>':'')+'</button>';
   }
-  h+='</div><p class="small muted" style="margin:-4px 0 10px">Cardio es descanso activo (solo cardio). Libre es descanso total.</p><p class="small muted" style="margin:-4px 0 10px">Cada semana empieza por el grupo muscular que menos has trabajado. Lo ideal es entrenar cada grupo (Jalón, Empuje, Pierna) al menos 2 veces por semana; si puedes, reacomoda tu semana con "Cambiar este día de lugar".</p>';
+  h+='</div><p class="small muted" style="margin:-4px 0 10px">Cardio es descanso activo (solo cardio). Libre es descanso total.</p><p class="small muted" style="margin:-4px 0 10px">'+(wmOn()?'Cada semana empieza por la sesión que menos has trabajado. Lo ideal es entrenar glúteo y pierna al menos 2 veces por semana':'Cada semana empieza por el grupo muscular que menos has trabajado. Lo ideal es entrenar cada grupo (Jalón, Empuje, Pierna) al menos 2 veces por semana')+'; si puedes, reacomoda tu semana con "Cambiar este día de lugar".</p>';
   if(ui.swapFrom){
     h+='<div class="callout"><b>Cambiar '+DOWL[dowIdx(ui.swapFrom)]+'.</b> Toca el día con el que lo quieres intercambiar.<div class="row" style="margin-top:8px"><button class="btn ghost sm" data-a="swapCancel">Cancelar</button></div></div>';
   } else if(cur && sel>=t){
@@ -638,6 +666,90 @@ var EX = {
   ]
  }
 };
+
+/* Sesiones de mujer: Glúteo y cadera, Superior ligero y core, Pierna completa. Series y repeticiones por ejercicio (ws). */
+function xw(n,t,q,s,tip,ws){ var e=x(n,t,q,s,tip); e.ws=ws; return e; }
+var PLK=x('Plancha','p','plancha abdominal técnica correcta',['Apoyada en antebrazos y puntas de los pies.','Cuerpo en línea recta, aprieta abdomen y glúteo.','Respira normal.']);
+var DEADBUG=xw('Dead bug','a','dead bug ejercicio core técnica',['Acostada boca arriba, brazos al techo y rodillas a 90 grados.','Baja un brazo y la pierna contraria sin despegar la espalda baja del piso.','Regresa y cambia de lado, lento.'],'La espalda baja pegada al piso es lo que importa.',{s:2,r:'10 a 12'});
+var PLATLAT=xw('Plancha lateral','a','plancha lateral técnica correcta',['Apoyada en un antebrazo y en el borde del pie, cuerpo en línea.','Sube la cadera y aprieta el abdomen.','Respira normal y cambia de lado.'],'',{s:2,r:'30 s',fx:'2 x 30 s por lado'});
+EX.gym.m_gluteo=[
+  xw('Puente de glúteo con barra o máquina','c','hip thrust puente de glúteo con barra técnica',['Espalda alta apoyada en un banco, pies firmes al ancho de la cadera.','Sube la cadera apretando el glúteo y haz una pausa de 1 segundo arriba.','Baja controlada sin perder la tensión.'],'Es el ejercicio principal del día: aquí la carga sube poco a poco.',{s:4,r:'8 a 12',main:1}),
+  xw('Peso muerto rumano con mancuernas o barra','c','peso muerto rumano técnica glúteo',['De pie, el peso frente a los muslos y las rodillas ligeramente flexionadas.','Lleva la cadera hacia atrás con la espalda neutra hasta sentir el estiramiento atrás del muslo.','Sube apretando el glúteo, sin arquear la espalda baja.'],'',{s:3,r:'8 a 12'}),
+  xw('Sentadilla búlgara','c','sentadilla búlgara técnica glúteo',['Un pie atrás sobre un banco y el otro adelante, a un paso largo.','Baja con el torso ligeramente inclinado al frente para cargar más el glúteo.','Sube empujando con el talón de adelante y cambia de lado.'],'Si pierdes el equilibrio, apóyate con una mano en una barra o columna.',{s:3,r:'8 a 10',sfx:' por pierna'}),
+  xw('Abducción de cadera en máquina o con banda','a','abducción de cadera máquina o banda técnica',['Sentada en la máquina, o de pie con la banda sobre las rodillas.','Abre las piernas sin balancear el torso.','Regresa controlada, sin soltar la tensión.'],'Movimiento lento y controlado.',{s:3,r:'12 a 15'}),
+  xw('Patada de glúteo en polea','a','patada de glúteo en polea técnica',['Tobillera en la polea baja, apoyada con las manos al frente.','Lleva la pierna hacia atrás apretando el glúteo.','Regresa lento y cambia de pierna.'],'Sin arquear la espalda baja: el movimiento sale de la cadera.',{s:2,r:'12 a 15',sfx:' por pierna'}),
+  PLK
+];
+EX.gym.m_pierna=[
+  xw('Sentadilla (goblet, en máquina o con barra)','c','sentadilla técnica correcta mujer',['Pies al ancho de hombros y espalda recta.','Baja con control hasta la profundidad que tu rodilla permita sin dolor.','Sube empujando con los talones.'],'Cuida que las rodillas sigan la línea de los pies.',{s:4,r:'8 a 12',main:1}),
+  xw('Prensa de pierna','c','prensa de pierna técnica correcta',['Espalda pegada al respaldo, pies altos y separados al ancho de hombros.','Baja controlada hasta unos 90 grados de rodilla.','Empuja con los talones sin trabar las rodillas.'],'Con los pies altos sumas glúteo e isquiotibiales.',{s:3,r:'10 a 12'}),
+  xw('Zancadas caminando','c','zancadas caminando técnica glúteo',['Da un paso largo al frente.','Baja hasta que ambas rodillas formen unos 90 grados.','Empuja con el pie de adelante para dar el siguiente paso.'],'Con el paso largo cargas más el glúteo.',{s:3,r:'10',sfx:' por pierna'}),
+  xw('Curl femoral acostado o sentado','a','curl femoral máquina técnica',['Rodillo detrás de los tobillos.','Lleva los talones hacia el glúteo.','Baja despacio.'],'',{s:3,r:'10 a 12'}),
+  xw('Extensión de cuádriceps','a','extensión de cuádriceps máquina técnica',['Espalda recta y tobillos detrás del rodillo.','Extiende sin trabar la rodilla.','Baja controlada.'],'Opcional si hay molestia de rodilla.',{s:2,r:'12 a 15'}),
+  xw('Elevación de pantorrilla','a','elevación de talones pantorrilla técnica',['De pie en el borde de un escalón o máquina.','Sube lo más alto que puedas.','Baja lento, estirando la pantorrilla.'],'',{s:3,r:'12 a 15'}),
+  xw('Elevación de piernas o crunch en polea','a','elevación de piernas abdomen técnica',['Colgada de las barras o acostada, abdomen firme.','Sube las piernas sin balancearte.','Baja controlada, sin soltar la tensión.'],'Core: mejora la firmeza y la postura.',{s:3,r:'12 a 15'})
+];
+EX.gym.m_superior=[
+  xw('Jalón al pecho con agarre neutro','c','jalón al pecho agarre neutro técnica',['Sentada, agarre neutro (palmas frente a frente).','Jala hacia la parte alta del pecho, con el pecho abierto.','Sube controlada, sin que el peso te jale.'],'Carga moderada, sin buscar el fallo.',{s:3,r:'10 a 12'}),
+  xw('Remo sentado con agarre neutro','c','remo sentado agarre neutro técnica',['Pies firmes y espalda recta.','Jala el agarre al abdomen llevando los hombros hacia atrás.','Regresa lento.'],'Postura: omóplatos atrás y abajo.',{s:3,r:'10 a 12'}),
+  xw('Press de hombro con mancuernas','c','press de hombro con mancuernas técnica',['Sentada, mancuernas a la altura de los hombros.','Empuja hacia arriba sin trabar los codos.','Baja controlada.'],'Hombro firme, sin exceso de peso.',{s:2,r:'10 a 12'}),
+  xw('Elevaciones laterales','a','elevaciones laterales mancuernas técnica',['De pie, codos ligeramente flexionados.','Sube los brazos hasta la altura del hombro.','Baja lento.'],'Carga ligera.',{s:2,r:'12 a 15'}),
+  xw('Press inclinado con mancuernas','c','press inclinado con mancuernas técnica',['Banco a 30 grados.','Empuja hacia arriba y ligeramente al frente.','Baja lento sintiendo el estiramiento del pecho.'],'Pecho superior.',{s:2,r:'10 a 12'}),
+  xw('Face pull con cuerda','a','face pull con cuerda técnica',['Polea a la altura de la cara, agarre de cuerda.','Jala hacia la cara abriendo los codos.','Regresa controlada.'],'Postura y hombro posterior.',{s:2,r:'15'}),
+  xw('Extensión de tríceps en polea','a','extensión de tríceps en polea técnica',['De pie frente a la polea alta, codos pegados al cuerpo.','Extiende los brazos hacia abajo hasta estirar por completo.','Regresa sin mover los codos.'],'Un solo ejercicio de brazo por sesión.',{s:2,r:'12 a 15'}),
+  DEADBUG, PLATLAT
+];
+EX.casa.m_gluteo=[
+  xw('Puente de glúteo con mancuerna','c','hip thrust puente de glúteo con mancuerna técnica',['Espalda alta apoyada en un sillón o banco firme y la mancuerna sobre la cadera.','Sube la cadera apretando el glúteo y pausa 1 segundo arriba.','Baja controlada.'],'Es el ejercicio principal del día: sube la carga poco a poco.',{s:4,r:'8 a 12',main:1}),
+  xw('Peso muerto rumano con mancuernas','c','peso muerto rumano con mancuernas técnica',['De pie, mancuernas frente a los muslos.','Lleva la cadera hacia atrás con la espalda neutra.','Sube apretando el glúteo.'],'',{s:3,r:'8 a 12'}),
+  xw('Sentadilla búlgara con silla','c','sentadilla búlgara técnica en casa',['Un pie atrás sobre una silla firme.','Baja con el torso ligeramente inclinado al frente.','Sube y cambia de lado.'],'Puedes sostener una mancuerna para más reto.',{s:3,r:'8 a 10',sfx:' por pierna'}),
+  xw('Abducción de cadera con banda','a','abducción de cadera con banda técnica',['Banda elástica sobre las rodillas, de pie o acostada de lado.','Abre la pierna sin balancear el torso.','Regresa controlada.'],'Si no tienes banda, hazla acostada de lado sin peso.',{s:3,r:'12 a 15'}),
+  xw('Patada de glúteo en cuatro apoyos','a','patada de glúteo en cuatro apoyos técnica',['Apoyada en manos y rodillas, espalda recta.','Lleva una pierna hacia atrás y arriba apretando el glúteo.','Regresa lento y cambia de lado.'],'Sin arquear la espalda baja.',{s:2,r:'12 a 15',sfx:' por pierna'}),
+  PLK
+];
+EX.casa.m_pierna=[
+  xw('Sentadilla goblet','c','sentadilla goblet técnica',['Sostén una mancuerna contra el pecho.','Baja con la espalda recta, rodillas en línea con los pies.','Sube empujando con los talones.'],'',{s:4,r:'8 a 12',main:1}),
+  xw('Sentadilla sumo con mancuerna','c','sentadilla sumo con mancuerna técnica',['Pies más abiertos que los hombros y puntas hacia afuera.','Baja con la mancuerna entre las piernas y la espalda recta.','Sube apretando el glúteo.'],'Trabaja muslo interno y glúteo.',{s:3,r:'10 a 12'}),
+  xw('Zancadas caminando con mancuernas','c','zancadas caminando con mancuernas técnica',['Da un paso largo al frente.','Baja hasta que ambas rodillas formen unos 90 grados.','Empuja con el pie de adelante para dar el siguiente paso.'],'Con el paso largo cargas más el glúteo.',{s:3,r:'10',sfx:' por pierna'}),
+  xw('Curl femoral con toalla en el piso','a','curl femoral con toalla deslizando técnica',['Acostada boca arriba, talones sobre una toalla en piso liso.','Sube la cadera y desliza los talones hacia el glúteo.','Regresa lento.'],'',{s:3,r:'10 a 12'}),
+  xw('Elevación de talones con mancuernas','a','elevación de talones pantorrilla técnica',['De pie, con una mancuerna en cada mano.','Sube lo más alto que puedas.','Baja lento.'],'',{s:3,r:'12 a 15'}),
+  xw('Elevación de piernas acostada','a','elevación de piernas acostada abdomen técnica',['Acostada boca arriba, espalda baja pegada al piso.','Sube las piernas casi rectas sin despegar la espalda baja.','Baja controlada sin tocar el piso.'],'Core: mejora la firmeza y la postura.',{s:3,r:'12 a 15'})
+];
+EX.casa.m_superior=[
+  xw('Remo con mancuerna a una mano','c','remo con mancuerna a una mano técnica',['Apoya rodilla y mano en una silla o cama firme.','Jala la mancuerna hacia la cadera con la palma hacia adentro.','Baja despacio y cambia de lado.'],'Carga moderada, sin buscar el fallo.',{s:3,r:'10 a 12'}),
+  xw('Remo inclinado con dos mancuernas','c','remo inclinado con dos mancuernas técnica',['Torso inclinado al frente, espalda recta.','Jala ambas mancuernas hacia el abdomen.','Baja lento sin redondear la espalda.'],'Postura: omóplatos atrás y abajo.',{s:3,r:'10 a 12'}),
+  xw('Press de hombro con mancuernas','c','press de hombro con mancuernas técnica',['De pie o sentada, mancuernas a la altura de los hombros.','Empuja hacia arriba sin trabar los codos.','Baja controlada.'],'Hombro firme, sin exceso de peso.',{s:2,r:'10 a 12'}),
+  xw('Elevaciones laterales','a','elevaciones laterales mancuernas técnica',['De pie, codos ligeramente flexionados.','Sube los brazos hasta la altura del hombro.','Baja lento.'],'Carga ligera.',{s:2,r:'12 a 15'}),
+  xw('Press de pecho con mancuernas en el piso','c','press de pecho con mancuernas en el piso',['Acostada en el piso, rodillas dobladas.','Empuja las mancuernas hacia arriba.','Baja hasta que los codos toquen el piso, sin rebotar.'],'',{s:2,r:'10 a 12'}),
+  xw('Pájaro con mancuernas (elevación posterior)','a','pájaro elevación posterior con mancuernas técnica',['Torso inclinado al frente, mancuernas colgando.','Abre los brazos hacia los lados apretando la espalda alta.','Baja lento.'],'Postura y hombro posterior, con carga ligera.',{s:2,r:'15'}),
+  xw('Extensión de tríceps sobre la cabeza','a','extensión de tríceps con mancuerna sobre la cabeza',['Una mancuerna sostenida con ambas manos detrás de la cabeza.','Extiende los brazos hacia arriba.','Baja sin abrir los codos.'],'Un solo ejercicio de brazo por sesión.',{s:2,r:'12 a 15'}),
+  DEADBUG, PLATLAT
+];
+EX.cuerpo.m_gluteo=[
+  xw('Puente de glúteo con pausa','c','puente de glúteo técnica con pausa',['Acostada, rodillas dobladas y pies firmes.','Sube la cadera apretando el glúteo y pausa 1 segundo arriba.','Baja despacio.'],'Cuando se haga fácil, hazlo a una pierna.',{s:4,r:'10 a 15',main:1}),
+  xw('Sentadilla búlgara con silla','c','sentadilla búlgara técnica en casa',['Un pie atrás sobre una silla firme.','Baja con el torso ligeramente inclinado al frente.','Sube y cambia de lado.'],'',{s:3,r:'8 a 10',sfx:' por pierna'}),
+  xw('Peso muerto a una pierna sin peso','c','peso muerto a una pierna sin peso técnica',['De pie sobre una pierna, rodilla ligeramente flexionada.','Lleva el torso al frente y la otra pierna hacia atrás, espalda recta.','Sube apretando el glúteo.'],'Apóyate con una mano en la pared si pierdes el equilibrio.',{s:3,r:'8 a 10',sfx:' por pierna'}),
+  xw('Abducción de cadera acostada de lado','a','abducción de cadera acostada de lado técnica',['Acostada de lado, piernas rectas.','Sube la pierna de arriba sin girar la cadera.','Baja lento.'],'',{s:3,r:'12 a 15'}),
+  xw('Patada de glúteo en cuatro apoyos','a','patada de glúteo en cuatro apoyos técnica',['Apoyada en manos y rodillas, espalda recta.','Lleva una pierna hacia atrás y arriba apretando el glúteo.','Regresa lento y cambia de lado.'],'Sin arquear la espalda baja.',{s:2,r:'12 a 15',sfx:' por pierna'}),
+  PLK
+];
+EX.cuerpo.m_pierna=[
+  xw('Sentadilla','c','sentadilla con peso corporal técnica',['Pies al ancho de hombros.','Baja con la espalda recta, como sentándote.','Sube empujando con los talones.'],'Hazla lenta: 3 segundos para bajar.',{s:4,r:'12 a 15',main:1}),
+  xw('Zancadas caminando','c','zancadas caminando sin peso técnica',['Da un paso largo al frente.','Baja hasta que ambas rodillas formen unos 90 grados.','Empuja con el pie de adelante para dar el siguiente paso.'],'Con el paso largo cargas más el glúteo.',{s:3,r:'10',sfx:' por pierna'}),
+  xw('Sentadilla sumo','c','sentadilla sumo sin peso técnica',['Pies más abiertos que los hombros y puntas hacia afuera.','Baja con la espalda recta.','Sube apretando el glúteo.'],'',{s:3,r:'12 a 15'}),
+  xw('Curl femoral con toalla en el piso','a','curl femoral con toalla deslizando técnica',['Acostada boca arriba, talones sobre una toalla en piso liso.','Sube la cadera y desliza los talones hacia el glúteo.','Regresa lento.'],'',{s:3,r:'10 a 12'}),
+  xw('Elevación de talones','a','elevación de talones pantorrilla técnica',['De pie en el borde de un escalón.','Sube lo más alto que puedas.','Baja lento.'],'',{s:3,r:'12 a 15'}),
+  xw('Elevación de piernas acostada','a','elevación de piernas acostada abdomen técnica',['Acostada boca arriba, espalda baja pegada al piso.','Sube las piernas casi rectas sin despegar la espalda baja.','Baja controlada sin tocar el piso.'],'Core: mejora la firmeza y la postura.',{s:3,r:'12 a 15'})
+];
+EX.cuerpo.m_superior=[
+  xw('Remo invertido bajo una mesa firme','c','remo invertido bajo una mesa en casa',['Acuéstate debajo de una mesa resistente y agárrala.','Jala el pecho hacia la orilla con el cuerpo recto.','Baja controlada.'],'Comprueba que la mesa aguante tu peso antes de empezar.',{s:3,r:'8 a 12'}),
+  xw('Y, T, W boca abajo','a','ejercicio Y T W boca abajo espalda alta',['Boca abajo, frente apoyada.','Levanta los brazos formando una Y, luego una T y luego una W.','Hazlo lento y sin peso.'],'Postura y hombro posterior.',{s:2,r:'12'}),
+  xw('Flexiones con manos elevadas','c','flexiones inclinadas manos en silla técnica',['Manos sobre una silla firme o la pared, cuerpo en línea recta.','Baja el pecho hacia el apoyo.','Empuja hasta estirar los brazos.'],'Cuando se haga fácil, baja la altura del apoyo.',{s:2,r:'10 a 12'}),
+  xw('Elevaciones laterales con botellas de agua','a','elevaciones laterales con botellas técnica',['De pie, una botella con agua en cada mano.','Sube los brazos hasta la altura del hombro.','Baja lento.'],'Carga ligera.',{s:2,r:'12 a 15'}),
+  xw('Fondos de tríceps en silla','a','fondos de tríceps en silla técnica',['Manos en el borde de una silla firme, piernas al frente.','Baja doblando los codos hacia atrás.','Sube estirando los brazos.'],'Un solo ejercicio de brazo por sesión.',{s:2,r:'12 a 15'}),
+  xw('Superman en el piso','a','superman ejercicio espalda baja técnica',['Boca abajo, brazos extendidos al frente.','Levanta brazos y piernas a la vez y sostén un segundo.','Baja lento.'],'',{s:2,r:'12'}),
+  DEADBUG, PLATLAT
+];
 var PHASES = [
   'Adaptación: técnica primero, peso cómodo',
   'Progresión: sube un escalón de peso si te sobran repeticiones',
@@ -645,6 +757,11 @@ var PHASES = [
   'Recuperación: baja la carga y cuida la técnica'
 ];
 function setsFor(ex,ph){
+  if(ex.ws){
+    var w=ex.ws, ss=w.s, sf=w.sfx||'';
+    if(w.fx) return w.fx;
+    return [ss+' x '+w.r+sf, ss+' x '+w.r+sf+', sube peso', (w.main?ss+1:ss)+' x '+w.r+sf, ss+' x '+w.r+sf+', ligero'][ph];
+  }
   if(ex.t==='x') return ex.fixed;
   if(ex.t==='p') return ['3 x 30 s','3 x 40 s','3 x 45 s','3 x 30 s'][ph];
   var T = ex.t==='c' ? ['3 x 12','3 x 12, sube peso','4 x 10','3 x 10, ligero'] : ['3 x 15','3 x 15, sube peso','4 x 12','3 x 12, ligero'];
@@ -721,6 +838,19 @@ var T = [
   {m:'x',tag:'lacteo',n:'Requesón con manzana', pr:'requeson', ca:'fruta'},
   {m:'x',tag:'huevo', n:'Huevos cocidos con jícama y limón', pr:'huevo', ca:null, veg:'Jícama con limón y chile'}
 ];
+/* Platillos con énfasis en hierro, calcio y fibra: se suman al menú solo cuando la usuaria es mujer (w:1). */
+T.push(
+  {m:'d',tag:'lacteo',w:1,n:'Yogur griego con avena, linaza y fruta', pr:'yogur', ca:'avena', fx:{text:'1 cucharada de linaza molida y 100 g de fresa o papaya',k:60,p:2}},
+  {m:'d',tag:'huevo', w:1,n:'Huevos con espinaca y frijoles', pr:'huevo', ca:'tortilla', fx:{text:'1/4 de taza de frijoles',k:60,p:4}, veg:'Espinaca salteada con ajo'},
+  {m:'c',tag:'res',   w:1,n:'Bistec de res con espinacas y frijoles', pr:'res', ca:'frijol', fat:'aceite', veg:'Espinacas salteadas con ajo'},
+  {m:'c',tag:'veg',   w:1,n:'Sopa de lentejas con espinaca y tortilla', pr:'lenteja', ca:'tortilla', fat:'aceite', veg:'Espinaca, zanahoria y apio'},
+  {m:'c',tag:'pollo', w:1,n:'Pollo con brócoli y camote', pr:'pollo', ca:'camote', fat:'aceite', veg:'Brócoli al vapor y jitomate'},
+  {m:'c',tag:'pescado',w:1,n:'Pescado con frijoles y verduras', pr:'pescado', ca:'frijol', fat:'aceite', veg:'Calabacita, brócoli y zanahoria'},
+  {m:'n',tag:'lacteo',w:1,n:'Quesadillas de panela con espinaca', pr:'panela', ca:'tortilla', veg:'Espinaca salteada y jitomate'},
+  {m:'n',tag:'veg',   w:1,n:'Ensalada de lentejas con aguacate y tostada', pr:'lenteja', ca:'tortilla', fat:'aguacate', veg:'Hojas verdes, pepino y jitomate'},
+  {m:'n',tag:'huevo', w:1,n:'Omelette de espinaca y champiñones con frijoles', pr:'huevo', ca:'frijol', veg:'Espinaca y champiñones'},
+  {m:'x',tag:'lacteo',w:1,n:'Yogur griego con linaza y fruta', pr:'yogur', ca:'fruta', fx:{text:'1 cucharadita de linaza molida',k:20,p:0.7}}
+);
 var SHARE_K = {d:0.26,c:0.34,n:0.26,x:0.14};
 var SHARE_P = {d:0.27,c:0.33,n:0.27,x:0.13};
 var MEAL_N  = {d:'Desayuno',c:'Comida',n:'Cena',x:'Colación'};
@@ -798,6 +928,7 @@ function pool(m){
   var terms = norm(p.dislikes).split(/[,;\n]+|\s+y\s+/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length>=3; });
   function ok(t){
     if(t.m!==m) return false;
+    if(t.w && !wmOn()) return false;
     if(t.pw && !p.powder) return false;
     if(p.veg && ['pollo','res','cerdo','pescado'].indexOf(t.tag)>=0) return false;
     var s=tItems(t);
@@ -896,11 +1027,11 @@ function ladderSVG(step,frac){
   var base=Math.floor(Math.max(0,step)/10)*10, out='';
   for(var i=1;i<=10;i++){
     var abs=base+i, h=16+i*9, w=26, x0=(i-1)*29+2, y0=118-h;
-    if(abs<=step){ out+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="#c8202b"/>'; }
+    if(abs<=step){ out+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="'+C_RED+'"/>'; }
     else if(abs===step+1){
-      out+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="none" stroke="#e0a81c" stroke-width="2"/>';
+      out+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+C_ACC+'" stroke-width="2"/>';
       var fh=Math.max(0,Math.min(1,frac))*h;
-      if(fh>0) out+='<rect x="'+x0+'" y="'+(118-fh)+'" width="'+w+'" height="'+fh+'" fill="#e0a81c"/>';
+      if(fh>0) out+='<rect x="'+x0+'" y="'+(118-fh)+'" width="'+w+'" height="'+fh+'" fill="'+C_ACC+'"/>';
     } else { out+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="none" stroke="#3a3a3a" stroke-width="1.5"/>'; }
   }
   return '<svg class="ladder" viewBox="0 0 296 122" role="img" aria-label="Escalera de peldaños: '+step+' logrados">'+out+'</svg>';
@@ -926,13 +1057,13 @@ function chartSVG(){
   function Y(v){ return 10+(mx-v)/(mx-mn)*128; }
   var tp=rows.map(function(r,i){ return (i?'L':'M')+X(r.k).toFixed(1)+' '+Y(r.target).toFixed(1); }).join(' ');
   var rp='', dots='', first=true;
-  rows.forEach(function(r){ if(r.real!=null){ rp+=(first?'M':'L')+X(r.k).toFixed(1)+' '+Y(r.real).toFixed(1)+' '; first=false; dots+='<circle cx="'+X(r.k).toFixed(1)+'" cy="'+Y(r.real).toFixed(1)+'" r="4" fill="#c8202b" stroke="#000" stroke-width="1.5"/>'; } });
+  rows.forEach(function(r){ if(r.real!=null){ rp+=(first?'M':'L')+X(r.k).toFixed(1)+' '+Y(r.real).toFixed(1)+' '; first=false; dots+='<circle cx="'+X(r.k).toFixed(1)+'" cy="'+Y(r.real).toFixed(1)+'" r="4" fill="'+C_RED+'" stroke="#000" stroke-width="1.5"/>'; } });
   return '<svg viewBox="0 0 320 168" role="img" aria-label="Curva de peso: meta contra real" style="width:100%;height:auto">'+
    '<text x="2" y="16" fill="#a9a9a9" font-size="11">'+r1(mx)+'</text><text x="2" y="138" fill="#a9a9a9" font-size="11">'+r1(mn)+'</text>'+
    '<line x1="34" y1="138" x2="304" y2="138" stroke="#333"/>'+
    '<text x="34" y="156" fill="#a9a9a9" font-size="11">Sem 0</text><text x="304" y="156" fill="#a9a9a9" font-size="11" text-anchor="end">Sem '+H+'</text>'+
-   '<path d="'+tp+'" fill="none" stroke="#e0a81c" stroke-width="2.5" stroke-dasharray="6 5"/>'+
-   (rp?'<path d="'+rp+'" fill="none" stroke="#c8202b" stroke-width="3"/>':'')+dots+'</svg>';
+   '<path d="'+tp+'" fill="none" stroke="'+C_ACC+'" stroke-width="2.5" stroke-dasharray="6 5"/>'+
+   (rp?'<path d="'+rp+'" fill="none" stroke="'+C_RED+'" stroke-width="3"/>':'')+dots+'</svg>';
 }
 
 /* Gráfica de línea simple y genérica: para el peso usado en un ejercicio a lo largo del tiempo */
@@ -1044,7 +1175,7 @@ function progressBlock(){
   list.forEach(function(it){ h+='<option value="'+esc(it.key)+'" '+(it.key===sel?'selected':'')+'>'+esc(displayNameForKey(it.key))+'</option>'; });
   h+='</select></label>';
   var hist=Object.keys(S.logs||{}).sort().map(function(d){ var e=S.logs[d][sel]; return e&&e.w!=null ? {date:d,y:e.w} : null; }).filter(Boolean);
-  h+=lineSVG(hist,'#e0a81c',' kg')+loadHistory(sel);
+  h+=lineSVG(hist,C_ACC,' kg')+loadHistory(sel);
   return h+'</div>';
 }
 /* ------------------------------------------------------------------ */
@@ -1156,16 +1287,18 @@ function renderOnboarding(){
   h+=prog();
   if(step===1){
     h+='<h2 class="disp">Tus datos</h2>'+
-      '<label class="f">¿Cómo te llamas?<input type="text" autocomplete="given-name" data-in="name" value="'+esc(draft.name)+'" placeholder="Tu nombre"></label>'+
+      '<p class="small muted" style="margin:0 0 6px">Elige primero: tu programa y tus colores se arman según esto.</p>'+
       '<div class="chips" role="group" aria-label="Sexo" style="margin-bottom:14px">'+
       '<button class="chip '+(draft.sex==='h'?'on':'')+'" data-a="sex" data-v="h">Hombre</button>'+
       '<button class="chip '+(draft.sex==='m'?'on':'')+'" data-a="sex" data-v="m">Mujer</button></div>'+
+      '<label class="f">¿Cómo te llamas?<input type="text" autocomplete="given-name" data-in="name" value="'+esc(draft.name)+'" placeholder="Tu nombre"></label>'+
       '<div class="grid2"><label class="f">Edad<input type="number" inputmode="numeric" data-in="age" value="'+esc(draft.age)+'"></label>'+
       '<label class="f">Estatura (cm)<input type="number" inputmode="numeric" data-in="height" value="'+esc(draft.height)+'"></label></div>'+
       '<label class="f">Peso actual (kg)<input type="number" inputmode="decimal" step="0.1" data-in="weight" value="'+esc(draft.weight)+'"></label>'+
       '<label class="f">Tu WhatsApp (opcional)<input type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" data-in="wa" value="'+esc(draft.wa)+'" placeholder="10 dígitos"></label>'+
       '<p class="small muted" style="margin:-4px 0 12px">Es para mandarte tu lista de súper. Cada sábado a las 8 am la app te la tiene lista para enviarla a tu WhatsApp con un toque. Si no lo pones, la lista igual está en la sección Dieta.</p>'+
-      '<label class="chk"><input type="checkbox" data-in="ok" '+(draft.ok?'checked':'')+'><span>Tengo 18 años o más y entiendo que esto no sustituye a un médico ni a un nutriólogo. Si estoy embarazada, en lactancia o tengo una condición médica, consultaré primero.</span></label>';
+      '<label class="chk"><input type="checkbox" data-in="ok" '+(draft.ok?'checked':'')+'><span>Tengo 18 años o más y entiendo que esto no sustituye a un médico ni a un nutriólogo. Si estoy embarazada, en lactancia o tengo una condición médica, consultaré primero.</span></label>'+
+      (draft.sex==='m'?'<p class="small muted" style="margin:8px 0 0">Este plan no está pensado para el embarazo ni la lactancia. Si estás en alguna de esas etapas, consulta a tu médico antes de empezar.</p>':'');
   } else if(step===2){
     var O=[['bajar','Bajar de peso','Un ritmo seguro, con curva semana a semana.'],['definir','Definir y ganar músculo','Baja grasa despacio y sube la fuerza.'],['mantener','Mantenerme','Mismo peso, más fuerza y mejores hábitos.']];
     h+='<h2 class="disp">¿Cuál es tu prioridad?</h2>';
@@ -1292,7 +1425,7 @@ function viewHoy(){
   var lv = si.step>=1 ? levelOf(si.step) : null;
   var fn=firstName();
   if(fn) h+='<h2 class="disp" style="font-size:30px;margin:4px 0 10px">Hola, '+esc(fn)+' 👋</h2>';
-  h+=motivCard()+superCard()+missBanner()+sessBanner()+renewCard()+commitCard()+regCard();
+  h+=motivCard()+wTipCard()+superCard()+missBanner()+sessBanner()+renewCard()+commitCard()+regCard();
   h+='<div class="card"><div class="row sp" style="align-items:flex-end"><div>';
   if(si.step>=1) h+='<div class="big disp">Peldaño '+si.step+'</div><div class="lv disp">'+esc(lv[0])+'</div>';
   else h+='<div class="lv disp">Al pie de la escalera</div><div class="muted">'+(si.unit==='kg'?'Baja tu primer kilo para subir el primer peldaño.':'Completa 8 sesiones para subir el primer peldaño.')+'</div>';
@@ -1329,7 +1462,7 @@ function viewHoy(){
     h+='<div class="card"><h3>Tu punto de partida</h3><p class="muted" style="margin-top:6px">Empiezas en <b class="mus">'+p.weight+' kg</b>. Tu primera pesada es el <b class="mus">'+fmtDate(addDays(p.start,7))+'</b>: en ayunas, con la misma ropa y en la misma báscula.</p></div>';
     return h;
   }
-  h+='<div class="card"><h3>Peso de la semana '+k+'</h3><p class="small muted" style="margin:4px 0 10px">Pésate una vez por semana, en ayunas y en las mismas condiciones.</p>'+
+  h+='<div class="card"><h3>Peso de la semana '+k+'</h3><p class="small muted" style="margin:4px 0 10px">Pésate una vez por semana, en ayunas y en las mismas condiciones.</p>'+wNote()+
      '<div class="row"><input id="wIn" type="number" step="0.1" inputmode="decimal" value="'+(logged!==''?logged:'')+'" placeholder="kg" aria-label="Peso en kilos" style="flex:1;min-width:0;width:100%;min-height:48px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--line);background:#000;color:var(--text);font-size:18px">'+
      '<button class="btn" data-a="saveW">'+(logged!==''?'Actualizar':'Guardar')+'</button></div>';
   var pl=plateau();
@@ -1405,6 +1538,7 @@ function viewRutina(){
      '<div class="card"><div class="row sp"><button class="btn ghost sm" data-a="wkn" data-v="-1" aria-label="Semana anterior">&#8249;</button><div style="text-align:center"><div class="disp" style="font-size:30px;color:var(--mustard);white-space:nowrap">Semana '+wk+'</div><div class="wkdates">'+esc(rutWeekText(wk))+'</div><div class="small muted">'+placeName(p.place)+'</div></div><button class="btn ghost sm" data-a="wkn" data-v="1" aria-label="Semana siguiente">&#8250;</button></div>'+
      '<p class="small" style="margin-top:10px">'+PHASES[ph]+'.</p></div>';
   h+='<div class="callout"><b>El cardio es el complemento de tus pesas.</b> Al terminar cada sesión de pesas, haz '+PLAN.cardioPer+' minutos de caminadora o caminata en inclinación. En el Descanso activo, '+PLAN.cardioDay+' minutos. Con '+p.days+' días de entrenamiento a la semana suman unos <b>'+weekCardio()+' minutos</b> de cardio.</div>';
+  if(wmOn()) h+='<div class="callout"><b>Tu semana, pensada para ti.</b> Trabaja glúteo y pierna con más frecuencia, con tren superior moderado y core. Es el enfoque pensado para dar firmeza, postura y forma. Lo ideal es entrenar glúteo y pierna al menos 2 veces por semana.</div>';
   h+=weekBoxes(sd,wk);
   if(cd===4){
     h+='<div class="card"><h3>Descanso total</h3><p class="muted">'+OFFC.d+' Duerme bien, toma agua y come según tu plan. Mañana sigues.</p></div>'+askModal();
@@ -1480,7 +1614,7 @@ function playlistRow(){
 }
 /* Sección Avanzados: técnicas de intensidad (plegables) + variantes más retadoras del grupo del día */
 function advancedBlock(cd){
-  var grp=CYCLE[cd].k, map={jalon:'espalda',empuje:'pecho',pierna:'pierna',descanso:null};
+  var grp=CYCLE[cd].k, map={jalon:'espalda',empuje:'pecho',pierna:'pierna',m_gluteo:'pierna',m_pierna:'pierna',m_superior:null,descanso:null};
   var g=map[grp], h='';
   h+='<div class="card"><h3 style="margin-bottom:4px">Avanzados</h3><p class="small muted" style="margin-bottom:10px">Opcional. Úsalo solo cuando ya domines la técnica básica de cada ejercicio.</p>';
   ADV_TECHNIQUES.forEach(function(t){
@@ -1572,6 +1706,7 @@ function viewDieta(){
   h+='<div class="card"><div class="small muted">Tu meta diaria</div><div class="kcal disp">'+PLAN.kcal+'<span class="small muted" style="font-family:Barlow,sans-serif;font-weight:500"> kcal</span></div>'+
      '<div class="macros"><div><b>'+PLAN.protein+' g</b><span class="small muted">Proteína</span></div><div><b>'+PLAN.carbs+' g</b><span class="small muted">Carbohidratos</span></div><div><b>'+PLAN.fat+' g</b><span class="small muted">Grasas</span></div></div>'+
      '<p class="small muted" style="margin-top:12px">Calculado con la fórmula Mifflin-St Jeor: tu cuerpo gasta unas '+PLAN.tdee+' kcal al día'+(PLAN.mode==='bajar'?'; el déficit está limitado para que bajes como máximo 1% de tu peso por semana':'')+'. '+esc(PLAN.note)+'</p></div>';
+  h+=wDietaCard();
   h+='<div class="chips" style="margin-bottom:12px" role="tablist">';
   DAYS7.forEach(function(d,i){ h+='<button role="tab" class="chip '+(ui.dday===i?'on':'')+'" data-a="dday" data-v="'+i+'">'+d.slice(0,3)+'</button>'; });
   h+='</div><div class="card"><h3 style="margin-bottom:6px">'+DAYS7[ui.dday]+' (semana '+wk+')</h3>';
@@ -1648,7 +1783,7 @@ function viewAvance(){
      '<div class="card" style="margin:0;text-align:center"><div class="disp mus" style="font-size:34px">'+PLAN.goal12.toFixed(1)+'</div><div class="small muted">meta a 3 meses</div></div>'+
      '<div class="card" style="margin:0;text-align:center"><div class="disp mus" style="font-size:34px">'+Math.max(0,PLAN.H-k)+'</div><div class="small muted">semanas restantes</div></div></div>';
   h+='<div class="card"><h3 style="margin-bottom:6px">Curva de peso</h3>'+chartSVG()+'<p class="small muted"><span class="mus">Línea punteada:</span> tu curva sugerida. <span class="red">Línea roja:</span> tu peso real.</p></div>';
-  h+=loadsWeekCard()+progressBlock();
+  h+=wAvanceCard()+loadsWeekCard()+progressBlock();
 
   h+='<div class="card"><h3 style="margin-bottom:8px">Tabla semanal</h3><div class="scroll"><table class="tbl"><thead><tr><th>Sem</th><th>Fecha</th><th>Meta</th><th>Real</th><th>Dif.</th></tr></thead><tbody>';
   rows.forEach(function(r){
@@ -1728,33 +1863,33 @@ function drawCard(step,name,summit,lost,unit,cb){
     var n=10, bw=70, gap=14, x0=(1080-(n*bw+(n-1)*gap))/2;
     for(var i=1;i<=n;i++){
       var h=60+i*34, y=1200-h, x=x0+(i-1)*(bw+gap), abs=Math.floor(Math.max(0,step)/10)*10+i;
-      g.fillStyle = abs<=step ? '#c8202b' : '#222'; g.fillRect(x,y,bw,h);
+      g.fillStyle = abs<=step ? C_RED : '#222'; g.fillRect(x,y,bw,h);
     }
     g.textAlign='center';
     if(LOGO_DATA && LOGO_IMG){
       var lh=120, lw=Math.min(620,lh*LOGO_RATIO);
       if(PLATE){ g.fillStyle='#fff'; g.fillRect(540-lw/2-24,50,lw+48,lh+30); } g.drawImage(LOGO_IMG,540-lw/2,65,lw,lh);
     } else {
-      var bt=BRAND.toUpperCase(), fs=56; g.fillStyle='#e0a81c';
+      var bt=BRAND.toUpperCase(), fs=56; g.fillStyle=C_ACC;
       g.font='900 '+fs+'px "Big Shoulders Display", Impact, sans-serif';
       while(g.measureText(bt).width>980 && fs>28){ fs-=4; g.font='900 '+fs+'px "Big Shoulders Display", Impact, sans-serif'; }
       var bw2=g.measureText(bt).width, bx=540-bw2/2-34, by=98;
       /* osito mini con parche en el ojo izquierdo, a la izquierda del nombre de marca */
-      g.fillStyle='#e0a81c';
+      g.fillStyle=C_ACC;
       g.beginPath(); g.arc(bx-9.5,by-14,5.3,0,7); g.fill(); g.beginPath(); g.arc(bx+9.5,by-14,5.3,0,7); g.fill();
       g.beginPath(); g.ellipse(bx,by,16.5,15,0,0,7); g.fill();
       g.fillStyle='#000'; g.beginPath(); g.arc(bx+5,by-2,2.1,0,7); g.fill();
       g.beginPath(); g.arc(bx,by+5.5,4.3,0,7); g.fill();
       g.beginPath(); g.ellipse(bx-5,by-2,4.6,4,0,0,7); g.fill();
       g.strokeStyle='#000'; g.lineWidth=1.6; g.beginPath(); g.moveTo(bx-14,by-13); g.lineTo(bx-3,by-6); g.stroke();
-      g.fillStyle='#e0a81c'; g.fillText(bt,540,130);
+      g.fillStyle=C_ACC; g.fillText(bt,540,130);
     }
     var fn=firstName();
-    if(fn){ g.fillStyle='#e0a81c'; g.font='700 34px Barlow, Arial, sans-serif'; g.fillText(fn,540,200); }
+    if(fn){ g.fillStyle=C_ACC; g.font='700 34px Barlow, Arial, sans-serif'; g.fillText(fn,540,200); }
     g.fillStyle='#a9a9a9'; g.font='600 38px Barlow, Arial, sans-serif'; g.fillText(summit?'Lo logré':'Subí un peldaño',540,260);
-    g.fillStyle='#e0a81c'; g.font='900 300px "Big Shoulders Display", Impact, sans-serif'; g.fillText(summit?'CIMA':String(step),540,520);
+    g.fillStyle=C_ACC; g.font='900 300px "Big Shoulders Display", Impact, sans-serif'; g.fillText(summit?'CIMA':String(step),540,520);
     g.fillStyle='#f5f5f5'; g.font='900 90px "Big Shoulders Display", Impact, sans-serif'; g.fillText(name,540,640);
-    if(unit==='kg'){ g.fillStyle='#ea3a45'; g.font='800 64px "Big Shoulders Display", Impact, sans-serif'; g.fillText(r1(lost).toFixed(1)+' kg menos',540,730); }
+    if(unit==='kg'){ g.fillStyle=C_REDHI; g.font='800 64px "Big Shoulders Display", Impact, sans-serif'; g.fillText(r1(lost).toFixed(1)+' kg menos',540,730); }
     g.fillStyle='#a9a9a9'; g.font='500 34px Barlow, Arial, sans-serif'; g.fillText('Cada kilo es un peldaño',540,1290);
     c.toBlob(function(b){ cb(b); },'image/png');
   }
@@ -1774,7 +1909,7 @@ function planBlocks(wk){
   B.push({t:'p',text:'Calorías: '+PLAN.kcal+' kcal | Proteína: '+PLAN.protein+' g | Carbohidratos: '+PLAN.carbs+' g | Grasas: '+PLAN.fat+' g'});
   B.push({t:'p',text:'Agua: '+PLAN.waterL.toFixed(1)+' L ('+PLAN.cups+' vasos) | Fibra: '+PLAN.fiber+' g | Sueño: 7 a 9 horas'});
   B.push({t:'h2',text:'Rutina: '+PHASES[ph]});
-  B.push({t:'p',text:'Semana: Jalón, Empuje y Pierna con pesas, descanso activo con cardio y descanso total el domingo. Cada semana empieza por el grupo menos trabajado; lo ideal es entrenar cada grupo al menos 2 veces por semana. Esta semana: '+p.days+' días de entrenamiento. Cardio: '+PLAN.cardioPer+' min al terminar las pesas y '+PLAN.cardioDay+' min en el descanso activo (unos '+weekCardio()+' min a la semana).'});
+  B.push({t:'p',text:'Semana: '+sessTxt()+' con pesas, descanso activo con cardio y descanso total el domingo. '+grpTxt()+'. Esta semana: '+p.days+' días de entrenamiento. Cardio: '+PLAN.cardioPer+' min al terminar las pesas y '+PLAN.cardioDay+' min en el descanso activo (unos '+weekCardio()+' min a la semana).'});
   CYCLE.forEach(function(c,i){
     B.push({t:'h3',text:'Día '+(i+1)+': '+c.n+' ('+c.d+')'});
     var isDesc=(c.k==='descanso'), step=1;
@@ -2056,11 +2191,12 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Tu método.',text:'Terminas sabiendo cuidarte por tu cuenta, sin dietas ni empezar de cero cada lunes.'});
 
   B.push({t:'h2',text:'Cómo funciona'});
-  B.push({t:'li',lead:'Tu semana.',text:'En Rutina ves 7 cuadritos, de lunes a domingo: pesas (Jalón, Empuje y Pierna), Cardio (descanso activo, solo cardio) y Libre (descanso total, el domingo siempre). Cada semana empieza por el grupo muscular que menos has trabajado; lo ideal es entrenar cada grupo al menos 2 veces por semana. Con las flechas ves las 12 semanas.'});
+  B.push({t:'li',lead:'Tu semana.',text:'En Rutina ves 7 cuadritos, de lunes a domingo: pesas ('+sessTxt()+'), Cardio (descanso activo, solo cardio) y Libre (descanso total, el domingo siempre). '+grpTxt()+'. Con las flechas ves las 12 semanas.'});
+  if(!gen && wmOn()) B.push({t:'li',lead:'Tu enfoque.',text:'Bajar grasa conservando el músculo: pesas, proteína y acompañamiento de tu nutriólogo. Tu semana trabaja glúteo y pierna con más frecuencia, con tren superior moderado y core, para dar firmeza, postura y forma.'});
   B.push({t:'li',lead:'Si un día se complica.',text:'Toca Cambiar este día de lugar para intercambiarlo con otro. Si ayer no entrenaste, la app te pregunta si lo haces hoy o lo saltas. Si en tu día libre sí entrenaste, toca Hoy sí entrené, elige qué hiciste y pasa tu descanso a otro día o quítalo.'});
   B.push({t:'li',lead:'El cardio.',text:'Complementa las pesas: de 10 a 15 min al terminar cada sesión de pesas y de 30 a 40 min en el Descanso activo.'});
   B.push({t:'li',lead:'El menú.',text:'Comidas de tu gusto con porciones calculadas para ti. Cambia cada semana para que no te aburras.'});
-  B.push({t:'li',lead:'La báscula.',text:'Una vez por semana, en ayunas y con la misma ropa. Comparas tu peso contra la curva del programa.'});
+  B.push({t:'li',lead:'La báscula.',text:'Una vez por semana, en ayunas y con la misma ropa. Comparas tu peso contra la curva del programa.'+((!gen && wmOn())?' Un día de más en la báscula no siempre es grasa: el peso cambia por retención de líquidos y por tu ciclo. Mira la tendencia, tus medidas y cómo te queda la ropa.':'')});
   B.push({t:'li',lead:'Los peldaños.',text:(!gen && p.priority==='mantener'?'Cada 8 sesiones completas subes un peldaño.':'Cada kilo que baja es un peldaño, y cada peldaño trae nombre y celebración.')});
   B.push({t:'li',lead:'Kilos o libras.',text:'En cada ejercicio con pesas anotas tu peso en kg o en libras. Toca el texto KG ⇄ arriba del campo Peso para cambiar de unidad.'});
   B.push({t:'li',lead:'Guardar tu día.',text:'Al terminar el día toca Guardar mi día en la pestaña Hoy. Una vez por semana guarda también una copia en archivo, por si cambias de celular.'});
@@ -2491,6 +2627,7 @@ function renderAccessGate(){
 }
 function render(){
   var root=$('#app');
+  ensureWm(); applyGender();
   if(!S.profile && !S.accessOk){ root.innerHTML = renderAccessGate(); return; }
   if(ui.howto){ root.innerHTML = renderHowTo(); return; }
   if(ui.shop){ root.innerHTML = renderShop(); return; }
@@ -2507,7 +2644,7 @@ function finishOnboarding(){
     goal:(draft.priority==='mantener' || !(g>0)) ? w : g,
     priority:draft.priority,place:draft.place,days:draft.days,experience:draft.experience,
     likes:draft.likes.slice(),veg:draft.veg,dislikes:draft.dislikes.trim(),powder:draft.powder,fiber:draft.fiber,
-    start:todayIso()
+    start:todayIso(), wmFrom:todayIso()
   };
   S.waSelf=String(draft.wa||'').replace(/\D/g,'');
   S.cycleIdx=0; S.swap={}; S.miss={}; S.done={}; S.weights={}; S.levelSeen=0; S.summitSeen=false;
@@ -2802,7 +2939,7 @@ function drawAppIcon(c,size){
   var g=c.getContext('2d'), k=size/180; c.width=size; c.height=size;
   g.fillStyle='#000'; g.fillRect(0,0,size,size);
   g.save(); g.translate(size/2,size); g.scale(k*0.8,k*0.8); g.translate(-32,-37);
-  g.fillStyle='#e0a81c';
+  g.fillStyle=C_ACC;
   g.beginPath(); g.arc(14.5,12,8.5,0,7); g.fill();
   g.beginPath(); g.arc(49.5,12,8.5,0,7); g.fill();
   g.beginPath(); g.moveTo(9,33); g.quadraticCurveTo(9,15,32,15); g.quadraticCurveTo(55,15,55,33);
@@ -2813,13 +2950,13 @@ function drawAppIcon(c,size){
   g.strokeStyle='#000'; g.lineWidth=2.4; g.beginPath(); g.moveTo(9,15); g.lineTo(27,27); g.stroke();
   g.restore();
   g.textAlign='center'; g.textBaseline='alphabetic';
-  g.fillStyle='#e0a81c'; g.font='900 '+(100*k)+'px "Arial Black","Big Shoulders Display",Impact,sans-serif';
+  g.fillStyle=C_ACC; g.font='900 '+(100*k)+'px "Arial Black","Big Shoulders Display",Impact,sans-serif';
   g.fillText('AG',size/2,98*k);
   g.fillStyle='#f4f4f4'; g.font='700 '+(20*k)+'px Barlow,Arial,sans-serif';
   var word='FITNESS', sp=5*k, w=0, i; for(i=0;i<word.length;i++) w+=g.measureText(word[i]).width+sp; w-=sp;
   var x=size/2-w/2; g.textAlign='left';
   for(i=0;i<word.length;i++){ g.fillText(word[i],x,128*k); x+=g.measureText(word[i]).width+sp; }
-  g.fillStyle='#c8202b'; g.fillRect(size/2-15*k,136*k,30*k,4*k);
+  g.fillStyle=C_RED; g.fillRect(size/2-15*k,136*k,30*k,4*k);
 }
 function setBearFavicon(){
   try{
@@ -2997,6 +3134,49 @@ function motivText(m,k){
   if(!((k-1)%3===0 || k===90)) return m;                          // el nombre va cada tercer día (1, 4, 7...) y en el mensaje 90
   var keep=/^[A-ZÁÉÍÓÚÑ]{2}/.test(m) || /^\d/.test(m);          // siglas o números al inicio: no se pasa a minúscula
   return nm+', '+(keep ? m : m.charAt(0).toLowerCase()+m.slice(1));
+}
+
+/* Mensajes para ella: fuerza, energía y constancia. Sin culpa ni comparaciones. Uno distinto cada día. */
+var WTIPS=[
+ 'Hoy no se trata de verte distinta, sino de sentirte más fuerte. Lo demás llega solo.',
+ 'Un día de comer de más no deshace el progreso. Lo que cuenta es lo que haces la mayoría de los días.',
+ 'El peso sube y baja por agua, sal, sueño y tu ciclo. Mira la tendencia de varias semanas, no un día.',
+ 'Tu cuerpo no tiene que verse como el de nadie más. Tiene que sentirse fuerte, tuyo y capaz.',
+ 'Las pesas no te hacen grande: te hacen firme. El músculo es lo que da forma cuando baja la grasa.',
+ 'Si hoy te cuesta más, ve más ligero, pero ve. La constancia le gana a la intensidad.',
+ 'Una semana con retención de líquidos es normal. No cambies tu plan por un número en la báscula.',
+ 'El glúteo responde a la carga que sube poco a poco. Cada semana cuenta, aunque sea un escalón.',
+ 'Comer suficiente proteína protege tu músculo y te ayuda a no pasar hambre. Compleméntala con verduras.',
+ 'Medirte la cintura, la cadera y el muslo dice más que la báscula. Hazlo cada cuatro semanas.',
+ 'Tu ropa también es un buen termómetro. Si te queda distinto, estás avanzando.',
+ 'Dormir bien también es parte del plan: menos antojos, más energía y mejor recuperación.',
+ 'No hay alimentos prohibidos, hay porciones y frecuencia. Disfruta sin culpa y vuelve a tu plan en la siguiente comida.',
+ 'Donde baja primero la grasa depende de tu cuerpo, no de ti. Sigue: el plan completo trabaja todo.',
+ 'Entrenar para verte firme es entrenar para sostener ese cambio. Esto no es una dieta de hambre.',
+ 'Hoy tu único trabajo es cumplir tu sesión del día. Mañana, la siguiente.',
+ 'Si te cuesta tomar agua, ponte una meta por hora. Tu piel y tu energía lo notan.',
+ 'Tu postura cambia cómo te ves y cómo te sientes. Cada jalón y cada remo cuenta.',
+ 'Hay semanas de mucho avance y semanas que solo sostienes. Las dos suman.',
+ 'Compárate solo contigo: la que empezó hace unas semanas y la que ya está aquí.',
+ 'Estás construyendo algo que se sostiene, no algo para unas semanas.',
+ 'Si hoy te sientes cansada, descansa bien y regresa mañana. Descansar no es rendirse.'
+];
+function wTipCard(){
+  if(!wmOn() || !S.profile) return '';
+  var n=daysBetween(S.profile.start, todayIso()); if(n<0) n=0;
+  var t=WTIPS[n%WTIPS.length];
+  return '<div class="card" style="border-left:3px solid var(--mustard)"><div class="small muted" style="text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Para ti, hoy</div><div style="font-size:16px;line-height:1.45">'+esc(t)+'</div></div>';
+}
+function wNote(){
+  return wmOn() ? '<p class="small muted" style="margin:8px 0 0">Si estás en la semana de tu ciclo, es normal ver más peso por retención de líquidos. Lo que cuenta es la tendencia, tus medidas y cómo te queda la ropa.</p>' : '';
+}
+function wDietaCard(){
+  if(!wmOn()) return '';
+  return '<div class="card"><h3 style="margin-bottom:6px">Tu menú, pensado para ti</h3><p class="small muted" style="margin-bottom:8px">Incluye platillos con hierro, calcio y fibra (lentejas, frijoles, espinaca, lácteos y verduras). La proteína se mantiene alta para proteger tu músculo y darte firmeza.</p><p class="small muted">No hay alimentos prohibidos. Si un día comes de más, no pasa nada: vuelves a tu plan en la siguiente comida.</p></div>';
+}
+function wAvanceCard(){
+  if(!wmOn()) return '';
+  return '<div class="card"><h3 style="margin-bottom:6px">Mide tu avance más allá de la báscula</h3><p class="small muted" style="margin-bottom:8px">Cada 4 semanas mídete con cinta la cintura, la cadera y el muslo, y toma tus fotos de progreso. Anótalas junto a tu peso.</p><p class="small muted">El peso cambia varios kilos por retención de líquidos, tu ciclo, la sal y el sueño. La tendencia de varias semanas, tus medidas y tu ropa dicen más que el número de un día.</p></div>';
 }
 function motivCard(){
   if(!ui.motivN) return '';
