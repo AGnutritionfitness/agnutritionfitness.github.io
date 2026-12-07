@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-07a';
+window.AG_VERSION='2026-12-07b';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -1783,7 +1783,7 @@ function viewAvance(){
      '<div class="card" style="margin:0;text-align:center"><div class="disp mus" style="font-size:34px">'+PLAN.goal12.toFixed(1)+'</div><div class="small muted">meta a 3 meses</div></div>'+
      '<div class="card" style="margin:0;text-align:center"><div class="disp mus" style="font-size:34px">'+Math.max(0,PLAN.H-k)+'</div><div class="small muted">semanas restantes</div></div></div>';
   h+='<div class="card"><h3 style="margin-bottom:6px">Curva de peso</h3>'+chartSVG()+'<p class="small muted"><span class="mus">Línea punteada:</span> tu curva sugerida. <span class="red">Línea roja:</span> tu peso real.</p></div>';
-  h+=wAvanceCard()+loadsWeekCard()+progressBlock();
+  h+=measCard()+loadsWeekCard()+progressBlock();
 
   h+='<div class="card"><h3 style="margin-bottom:8px">Tabla semanal</h3><div class="scroll"><table class="tbl"><thead><tr><th>Sem</th><th>Fecha</th><th>Meta</th><th>Real</th><th>Dif.</th></tr></thead><tbody>';
   rows.forEach(function(r){
@@ -2094,6 +2094,8 @@ function coachBlocks(scope){
   else B.push({t:'p',text:'Sin suficientes pesadas registradas en este periodo.'});
   var rows=weekRows().filter(function(r){ return r.k>=fromK && r.k<=toK; }).map(function(r){ return [String(r.k),fmtDate(r.date),r.target.toFixed(1),r.real!=null?r.real.toFixed(1):'-']; });
   if(rows.length) B.push({t:'grid',head:['Sem','Fecha','Meta','Real'],rows:rows,w:[20,45,35,35]});
+  var mr=measRows();
+  if(mr.length){ B.push({t:'h2',text:'Medidas (cm)'}); B.push({t:'grid',head:['Medida','Día 1','Sem 4','Sem 8','Sem 12','Cambio'],rows:mr,w:[40,24,24,24,24,30]}); }
   B.push({t:'h2',text:'Cargas por ejercicio'});
   var deltas=exerciseDeltas(fromD,toD);
   if(deltas.length){
@@ -2854,6 +2856,8 @@ var H = {
     var k=kNow(); if(k===0){ toast('El peso de inicio ya está registrado. Tu primera pesada es en 7 días.'); return; }
     S.weights[k]={kg:r1(v),date:todayIso()}; persist(); render(); toast('Peso guardado'); checkLevelUp();
   },
+  measK:function(el){ ui.measK=Number(el.dataset.v); render(); },
+  measDone:function(){ render(); toast('Medidas guardadas'); },
   dlpdf:function(){ downloadPlan(); },
   dlCoachWeek:function(){ downloadCoachReport('week'); S.lastCoachReminder=todayIso(); persist(); render(); },
   dlCoachMonth:function(){ downloadCoachReport('month'); S.lastCoachReminder=todayIso(); persist(); render(); },
@@ -2883,6 +2887,12 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('input',function(e){
   var el=e.target;
+  if(el.dataset && el.dataset.meas){
+    var mk=Number(el.dataset.mk), fld=el.dataset.meas, mv=parseFloat(el.value);
+    if(!S.meas) S.meas={}; if(!S.meas[mk]) S.meas[mk]={};
+    if(isNaN(mv)) delete S.meas[mk][fld]; else if(mv>=20 && mv<=250) S.meas[mk][fld]=r1(mv);
+    persist();
+  }
   if(el.dataset && el.dataset.in){
     var k=el.dataset.in;
     if(el.type==='checkbox') draft[k]=el.checked; else draft[k]=el.value;
@@ -3173,6 +3183,44 @@ function wNote(){
 function wDietaCard(){
   if(!wmOn()) return '';
   return '<div class="card"><h3 style="margin-bottom:6px">Tu menú, pensado para ti</h3><p class="small muted" style="margin-bottom:8px">Incluye platillos con hierro, calcio y fibra (lentejas, frijoles, espinaca, lácteos y verduras). La proteína se mantiene alta para proteger tu músculo y darte firmeza.</p><p class="small muted">No hay alimentos prohibidos. Si un día comes de más, no pasa nada: vuelves a tu plan en la siguiente comida.</p></div>';
+}
+
+/* Medidas con cinta: día 1 y semanas 4, 8 y 12. Se guardan en S.meas[semana][medida] en centímetros. */
+var MEAS_KS=[0,4,8,12];
+function measFields(){
+  return wmOn()
+    ? [['cintura','Cintura (ombligo)'],['cadera','Cadera (parte más ancha)'],['muslo','Muslo (parte más ancha)'],['brazo','Brazo (parte media)']]
+    : [['cintura','Cintura (ombligo)'],['pecho','Pecho'],['brazo','Brazo (parte media)'],['muslo','Muslo (parte más ancha)']];
+}
+function measRows(){
+  var M=S.meas||{}, rows=[];
+  measFields().forEach(function(f){
+    var vals=MEAS_KS.map(function(k){ return (M[k] && M[k][f[0]]!=null) ? M[k][f[0]] : null; });
+    var have=vals.filter(function(v){ return v!=null; });
+    if(!have.length) return;
+    var ch='-';
+    if(have.length>1){ var d=r1(have[have.length-1]-have[0]); ch=(d>0?'+':(d<0?'-':''))+Math.abs(d).toFixed(1)+' cm'; }
+    rows.push([f[1].replace(/ \(.*\)/,'')].concat(vals.map(function(v){ return v!=null?v.toFixed(1):'-'; })).concat([ch]));
+  });
+  return rows;
+}
+function measCard(){
+  var kc=(ui.measK!=null)?ui.measK:Math.min(12,Math.floor(kNow()/4)*4), M=S.meas||{}, cur=M[kc]||{};
+  var h='<div class="card"><h3 style="margin-bottom:6px">Mis medidas</h3><p class="small muted" style="margin-bottom:10px">Mídete con cinta el día 1 y en las semanas 4, 8 y 12, en ayunas y en el mismo punto de tu cuerpo. La báscula miente algunos días; la cinta y la ropa casi nunca.</p><div class="chips" style="margin-bottom:10px">';
+  MEAS_KS.forEach(function(k){ h+='<button type="button" class="chip '+(k===kc?'on':'')+'" data-a="measK" data-v="'+k+'">'+(k===0?'Día 1':'Sem '+k)+'</button>'; });
+  h+='</div><div class="grid2">';
+  measFields().forEach(function(f){
+    h+='<label class="f" style="margin:0 0 8px"><span class="small muted">'+esc(f[1])+'</span><input type="number" step="0.1" inputmode="decimal" data-meas="'+f[0]+'" data-mk="'+kc+'" value="'+(cur[f[0]]!=null?cur[f[0]]:'')+'" placeholder="cm" aria-label="'+esc(f[1])+' en centímetros"></label>';
+  });
+  h+='</div><button type="button" class="btn block" data-a="measDone" style="margin-top:4px">Guardar medidas</button>';
+  var rows=measRows();
+  if(rows.length){
+    h+='<div class="scroll" style="margin-top:12px"><table class="tbl"><thead><tr><th>cm</th><th>Día 1</th><th>S4</th><th>S8</th><th>S12</th><th>Cambio</th></tr></thead><tbody>';
+    rows.forEach(function(r){ h+='<tr>'+r.map(function(c,i){ return (i===0?'<td><b>':'<td>')+esc(c)+(i===0?'</b></td>':'</td>'); }).join('')+'</tr>'; });
+    h+='</tbody></table></div>';
+  }
+  if(wmOn()) h+='<p class="small muted" style="margin-top:10px">El peso cambia varios kilos por retención de líquidos, tu ciclo, la sal y el sueño. La tendencia de varias semanas, tus medidas y tu ropa dicen más que el número de un día.</p>';
+  return h+'</div>';
 }
 function wAvanceCard(){
   if(!wmOn()) return '';
