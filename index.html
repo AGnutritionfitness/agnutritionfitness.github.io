@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-07e';
+window.AG_VERSION='2026-12-07f';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -346,7 +346,7 @@ function imcGuide(w,hCm){
   return {bmi:r1(bmi), cat:cat, minW:minW, maxW:maxW, suggested:r1(sug), rate:r1(rate)};
 }
 function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
-function yt(q){ return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q); }
+function yt(q){ return 'https://www.youtube.com/results?search_query='+encodeURIComponent(wmOn()?q+' mujer':q); }   // para ella, los videos salen con instructoras
 
 var mem = null;
 function loadState(){
@@ -1121,7 +1121,7 @@ function loadReco(key,w){
   var topNow=Math.max.apply(null,E.map(function(x){ return x.e.w; }));
   var P=w>1 ? weekEntries(key,w-1) : [], PL=P.length?P[P.length-1].e:null;
   var dropped=!!(PL && L.w < PL.w-0.05);
-  var step = L.w>=20 ? 2.5 : 1, next=r1(L.w+step), name=displayNameForKey(key);
+  var step = L.w>=20 ? 2.5 : (wmOn() && L.w<8 ? 0.5 : 1), next=r1(L.w+step), name=displayNameForKey(key);
   var act, tag, txt;
   if(f===3 || dropped){
     act='tec'; tag='Afinar técnica';
@@ -1546,6 +1546,7 @@ function viewRutina(){
   var isDescanso=(CYCLE[cd].k==='descanso');
   h+='<button type="button" class="btn alt block" style="margin-bottom:12px" data-a="askOpen">💬 ¿Dudas de cargas o técnica?</button>';
   h+='<p class="small muted" style="margin-bottom:12px">'+CYCLE[cd].d+'. Esta semana: <b class="mus">'+p.days+' días de entrenamiento</b>.</p>';
+  if(wmOn() && !isDescanso) h+='<div class="callout"><b>¿Cuánto peso uso?</b> Elige un peso con el que las últimas 2 repeticiones de cada serie cuesten, pero sin perder la técnica. No te compares con nadie: la app te sugiere subir según lo que tú anotes. En glúteo y pierna puedes ir subiendo con el tiempo, porque son músculos grandes. En hombro, espalda, pecho y brazo mantén cargas moderadas y sube de poco en poco, de medio kilo a un kilo.</div>';
 
   var n=1;
   /* Paso 1: siempre calentamiento */
