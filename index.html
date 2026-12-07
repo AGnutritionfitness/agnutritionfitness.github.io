@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-07f';
+window.AG_VERSION='2026-12-07g';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -1545,7 +1545,8 @@ function viewRutina(){
   }
   var isDescanso=(CYCLE[cd].k==='descanso');
   h+='<button type="button" class="btn alt block" style="margin-bottom:12px" data-a="askOpen">💬 ¿Dudas de cargas o técnica?</button>';
-  h+='<p class="small muted" style="margin-bottom:12px">'+CYCLE[cd].d+'. Esta semana: <b class="mus">'+p.days+' días de entrenamiento</b>.</p>';
+  var dn=DOWL[dowIdx(sd)], lead=(sd===todayIso()) ? 'Hoy toca' : dn.charAt(0).toUpperCase()+dn.slice(1)+' toca';
+  h+='<div class="card" style="margin-bottom:12px"><div class="small muted" style="text-transform:uppercase;letter-spacing:.06em">'+lead+'</div><div class="disp" style="font-size:38px;margin:4px 0 2px;color:var(--mustard)">'+esc(CYCLE[cd].n)+'</div><p class="small muted">'+CYCLE[cd].d+'. Esta semana: <b class="mus">'+p.days+' días de entrenamiento</b>.</p></div>';
   if(wmOn() && !isDescanso) h+='<div class="callout"><b>¿Cuánto peso uso?</b> Elige un peso con el que las últimas 2 repeticiones de cada serie cuesten, pero sin perder la técnica. No te compares con nadie: la app te sugiere subir según lo que tú anotes. En glúteo y pierna puedes ir subiendo con el tiempo, porque son músculos grandes. En hombro, espalda, pecho y brazo mantén cargas moderadas y sube de poco en poco, de medio kilo a un kilo.</div>';
 
   var n=1;
