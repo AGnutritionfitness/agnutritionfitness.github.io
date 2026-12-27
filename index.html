@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-26b';
+window.AG_VERSION='2026-12-27a';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -699,6 +699,7 @@ var EX = {
    x('Zancadas','c','zancadas sin peso técnica',['Da un paso largo al frente.','Baja hasta que ambas rodillas formen unos 90 grados.','Regresa y cambia de pierna.']),
    x('Sentadilla búlgara con silla','c','sentadilla búlgara técnica en casa',['Un pie atrás sobre una silla firme.','Baja con la pierna de adelante.','Sube y cambia de lado.']),
    x('Puente de glúteo','a','puente de glúteo técnica',['Acostado, rodillas dobladas y pies firmes.','Sube la cadera apretando el glúteo.','Baja despacio.']),
+   xw('Curl femoral con toalla en el piso','a','curl femoral con toalla deslizando técnica',['Acostado boca arriba, talones sobre una toalla en piso liso.','Sube la cadera y desliza los talones hacia el glúteo.','Regresa lento.'],'',{s:3,r:'10 a 12'}),
    x('Elevación de talones','a','elevación de talones pantorrilla técnica',['De pie en el borde de un escalón.','Sube lo más alto que puedas.','Baja lento.'])
   ],
   descanso:[
@@ -810,7 +811,12 @@ function setsFor(ex,ph){
   return T[ph];
 }
 function placeName(k){ return {gym:'Gym completo',casa:'Casa con mancuernas',cuerpo:'Casa sin equipo'}[k]; }
-function sessionsFor(day){ return EX[S.profile.place][CYCLE[day].k]; }
+/* Con 3 días el hombre no llega a la sesión de cardio, donde va la plancha: se agrega al final de Pierna */
+function sessionsFor(day){
+  var k=CYCLE[day].k, list=EX[S.profile.place][k];
+  if(k==='pierna' && !wmOn() && S.profile.days===3) return list.concat(EX[S.profile.place].descanso.filter(function(e){ return e.t==='p'; }));
+  return list;
+}
 function weekCardio(){
   var pat=WEEKPAT[S.profile.days]||WEEKPAT[4], w=0, a=0;
   pat.forEach(function(x){ if(x<=2) w++; else if(x===3) a++; });
