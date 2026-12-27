@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-27a';
+window.AG_VERSION='2026-12-27b';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -108,6 +108,7 @@ h3{font-size:18px;font-weight:700}
 .plgo{flex:none;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mustard)}
 .plmine b{color:var(--mustard)}
 .plrow{margin-top:14px}
+.exh{margin-top:16px;font-size:13px;font-weight:700;color:var(--mustard)}
 .soon{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mustard);border:1px solid var(--mustard);border-radius:999px;padding:5px 10px}
 .motiv{border-left:3px solid var(--mustard)}
 .motivbar{height:4px;border-radius:2px;background:#262626;overflow:hidden}
@@ -1623,6 +1624,7 @@ function viewRutina(){
   h+='<p class="small muted" style="text-align:center;margin:-6px 0 14px">Hoy: <b class="mus">'+(n-1)+' pasos</b> en total.</p>';
   h+=advancedBlock(cd);
   h+=dlButton('Descargar la semana '+wk+' en PDF','dlpdf');
+  h+=extrasRow();
   h+=playlistRow();
   h+=askModal();
   return h;
@@ -1661,6 +1663,39 @@ function playlistRow(){
   }
   return h+'</div>';
 }
+/* Técnica y extras: publicaciones de Instagram de otros creadores, solo como complemento. Se abren en Instagram; no se copian los videos. */
+var EXTRAS_IG=[
+  ['En casa o para empezar',[
+    ['Bajo impacto, sin saltos','Para empezar o cuidar tus articulaciones','sergiopeinadotrainer','CnCKTDJoBw8'],
+    ['Principiante de bajo impacto','Cardio y fuerza, con nombre y repeticiones en pantalla','romano_fitness','Cpasco5jabU'],
+    ['Pecho con flexiones','Normales, cerradas y con los pies en una silla','erickro_fit','Dgd8Bjgt7NA'],
+    ['Glúteo con sillón','Hip thrust apoyado en el sillón y patada atrás. Pregúntale a AG cuántas series hacer','jesfit7','DhVee5bh1QL','m']
+  ]],
+  ['Técnica en el gimnasio',[
+    ['Elevaciones laterales','Cinco errores comunes de hombro','sergilopez.co','DgatTIoh2Dv'],
+    ['Tres agarres en jalón','Variantes para la espalda','judal_coach','DfE6zQPN98d'],
+    ['Mejores agarres','Bíceps, tríceps y espalda','judal_coach','Dha_KOjyL6T'],
+    ['Pecho superior','Press inclinado, fondos y polea','jesfit7','Dg3AYKwuoE3']
+  ]],
+  ['Cardio',[
+    ['HIIT de 30 minutos','Cinco ejercicios y cuatro rondas. Trae saltos: solo si ya tienes condición y no te duelen las rodillas','matiasdianda','C2kTDXnss25']
+  ]]
+];
+function extrasList(g){ return g[1].filter(function(x){ return x[4]!=='m' || wmOn(); }); }
+function extrasRow(){
+  var open=!!ui.exOpen, n=EXTRAS_IG.reduce(function(a,g){ return a+extrasList(g).length; },0);
+  var h='<div class="card flat plrow"><button type="button" class="plhead" data-a="exToggle" aria-expanded="'+open+'"><span><b>🎬 Técnica y extras</b><span class="small muted" style="display:block">'+n+' videos en Instagram para complementar</span></span><span class="plarrow">'+(open?'−':'+')+'</span></button>';
+  if(open){
+    h+='<p class="small muted" style="margin:10px 0 0">Son un complemento: no cambian ni sustituyen tu rutina. Los videos son de sus creadores y se abren en Instagram. Si algo te duele, detente y escríbele a AG.</p>';
+    EXTRAS_IG.forEach(function(g){
+      h+='<div class="exh">'+esc(g[0])+'</div>';
+      extrasList(g).forEach(function(x){
+        h+='<a class="plitem" href="https://www.instagram.com/reel/'+x[3]+'/" target="_blank" rel="noopener"><span><b>'+esc(x[0])+'</b><span class="small muted" style="display:block">'+esc(x[1])+'</span><span class="small muted" style="display:block">Video de @'+esc(x[2])+'</span></span><span class="plgo">Ver</span></a>';
+      });
+    });
+  }
+  return h+'</div>';
+}
 /* Sección Avanzados: técnicas de intensidad (plegables) + variantes más retadoras del grupo del día */
 function advancedBlock(cd){
   var grp=CYCLE[cd].k, map={jalon:'espalda',empuje:'pecho',pierna:'pierna',m_gluteo:'pierna',m_pierna:'pierna',m_superior:null,descanso:null};
@@ -1681,7 +1716,7 @@ function advancedBlock(cd){
     mine.forEach(function(v){ h+='<li class="small">'+esc(v)+'</li>'; });
     h+='</ul>';
   }
-  h+='<div class="row" style="margin-top:10px"><input id="advIn" type="text" placeholder="Agregar la tuya (ej. dropset en press)" style="flex:1;min-height:44px;padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:#000;color:var(--text);font-size:15px">'+
+  h+='<div class="row" style="margin-top:10px"><input id="advIn" type="text" placeholder="Agregar la tuya (ej. dropset en press)" style="flex:1;min-width:0;min-height:44px;padding:8px 10px;border-radius:7px;border:1.5px solid var(--line);background:#000;color:var(--text);font-size:15px">'+
      '<button class="btn alt sm" data-a="addAdv">Agregar</button></div></div>';
   return h;
 }
@@ -2241,6 +2276,7 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Kilos o libras.',text:'Anota el peso de cada ejercicio en la unidad que uses en tu gym.'});
   B.push({t:'li',lead:'Cargas semana a semana.',text:'Historial por fecha, cómo se sintió y recomendaciones de qué subir y qué afinar.'});
   B.push({t:'li',lead:'Consultar.',text:'Tus dudas de cargas o técnica le llegan a tu nutriólogo por WhatsApp con tu último registro.'});
+  B.push({t:'li',lead:'Técnica y extras.',text:'Videos de Instagram en Rutina, solo como complemento de tu plan.'});
   B.push({t:'li',lead:'Música para entrenar.',text:'10 playlists de Spotify en Rutina.'});
   B.push({t:'li',lead:'Fotos de progreso.',text:'Frente, perfil y cara cada semana, más tu foto 13: Mi nuevo yo.'});
   B.push({t:'li',lead:'Lista de súper.',text:'Tu lista de la semana en Dieta, a tu WhatsApp o en PDF, y cada sábado a las 8 am en Hoy.'});
@@ -2276,6 +2312,7 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Tus músculos.',text:'La app cuenta tus series por músculo con lo que anotas y las compara con tu meta de la semana. Antes de cada sesión te dice qué músculos ya descansaron. Es una estimación: si todavía te duele, descansa.'});
   B.push({t:'li',lead:'Tus récords.',text:'Cuando levantas más peso que nunca, o haces más repeticiones con tu mejor peso, la app te avisa y lo guarda.'});
   B.push({t:'li',lead:'Dudas en todo momento.',text:'Toca Consultar en cualquier ejercicio y el mensaje a tu nutriólogo sale por WhatsApp con tu ejercicio y tu último registro. Para cualquier otra duda, usa Escribir a '+CONTACT_NAME+' al final de cada pantalla.'});
+  B.push({t:'li',lead:'Técnica y extras.',text:'Al final de Rutina hay videos de Instagram para aprender técnica o variar. Son un complemento y no cambian tu rutina.'});
   B.push({t:'li',lead:'Música para entrenar.',text:'En Rutina tienes 10 playlists de Spotify listas para ponerle ritmo a tu sesión.'});
 
   B.push({t:'h2',text:'En tu cocina'});
@@ -2753,6 +2790,7 @@ var H = {
     try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(v).then(ok,function(){ toast('Mantén presionada la CLABE para copiarla'); }); return; } }catch(e){}
     toast('Mantén presionada la CLABE para copiarla');
   },
+  exToggle:function(){ ui.exOpen=!ui.exOpen; render(); },
   plToggle:function(){ ui.plOpen=!ui.plOpen; render(); },
   askOpen:function(el){ ui.ask=true; ui.askEx=(el&&el.dataset&&el.dataset.n)||null; render(); },
   askClose:function(){ ui.ask=false; ui.askEx=null; render(); },
