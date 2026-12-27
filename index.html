@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-27e';
+window.AG_VERSION='2026-12-27f';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -107,7 +107,7 @@ h3{font-size:18px;font-weight:700}
 .plitem:last-child{border-bottom:0}
 .plgo{flex:none;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mustard)}
 .plmine b{color:var(--mustard)}
-.plrow{margin-top:14px}
+.btn.masb{flex:1;min-width:0;padding-left:8px;padding-right:8px;font-size:15px;border-color:var(--nova);color:var(--nova)}
 .fvi,.fvb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .fvi{margin-top:10px}.fvi+.fvi{margin-top:0}
 .fvl{display:grid;gap:8px;margin-top:8px}
@@ -1480,7 +1480,7 @@ function viewHoy(){
   var lv = si.step>=1 ? levelOf(si.step) : null;
   var fn=firstName();
   if(fn) h+='<h2 class="disp" style="font-size:30px;margin:4px 0 10px">Hola, '+esc(fn)+' 👋</h2>';
-  h+=estCard()+missBanner()+atoCard()+guiaCard()+ayHoy()+retoCard()+motivCard()+wTipCard()+superCard()+sessBanner()+renewCard()+commitCard()+regCard();
+  h+=estCard()+masHoy()+missBanner()+atoCard()+guiaCard()+ayHoy()+retoCard()+motivCard()+wTipCard()+superCard()+sessBanner()+renewCard()+commitCard()+regCard();
   h+='<div class="card"><div class="row sp" style="align-items:flex-end"><div>';
   if(si.step>=1) h+='<div class="big disp">Peldaño '+si.step+'</div><div class="lv disp">'+esc(lv[0])+'</div>';
   else h+='<div class="lv disp">Al pie de la escalera</div><div class="muted">'+(si.unit==='kg'?'Baja tu primer kilo para subir el primer peldaño.':'Completa 8 sesiones para subir el primer peldaño.')+'</div>';
@@ -1592,6 +1592,7 @@ function viewRutina(){
   h+='<h2 class="disp">Rutina</h2>'+
      '<div class="card"><div class="row sp"><button class="btn ghost sm" data-a="wkn" data-v="-1" aria-label="Semana anterior">&#8249;</button><div style="text-align:center"><div class="disp" style="font-size:30px;color:var(--mustard);white-space:nowrap">Semana '+wk+'</div><div class="wkdates">'+esc(rutWeekText(wk))+'</div><div class="small muted">'+placeName(p.place)+'</div></div><button class="btn ghost sm" data-a="wkn" data-v="1" aria-label="Semana siguiente">&#8250;</button></div>'+
      '<p class="small" style="margin-top:10px">'+PHASES[ph]+'.</p></div>';
+  h+=playlistRow()+extrasRow();   // arriba y también en días de descanso, para que se encuentren
   h+='<div class="callout"><b>El cardio es el complemento de tus pesas.</b> Al terminar cada sesión de pesas, haz '+PLAN.cardioPer+' minutos de caminadora o caminata en inclinación. En el Descanso activo, '+PLAN.cardioDay+' minutos. Con '+p.days+' días de entrenamiento a la semana suman unos <b>'+weekCardio()+' minutos</b> de cardio.</div>';
   if(wmOn()) h+='<div class="callout"><b>Tu semana, pensada para ti.</b> Trabaja glúteo y pierna con más frecuencia, con tren superior moderado y core. Es el enfoque pensado para dar firmeza, postura y forma. Lo ideal es entrenar glúteo y pierna al menos 2 veces por semana.</div>';
   h+=weekBoxes(sd,wk);
@@ -1631,8 +1632,6 @@ function viewRutina(){
   h+='<p class="small muted" style="text-align:center;margin:-6px 0 14px">Hoy: <b class="mus">'+(n-1)+' pasos</b> en total.</p>';
   h+=advancedBlock(cd);
   h+=dlButton('Descargar la semana '+wk+' en PDF','dlpdf');
-  h+=extrasRow();
-  h+=playlistRow();
   h+=askModal();
   return h;
 }
@@ -1658,26 +1657,7 @@ var PLAYLISTS=[
 ];
 /* Música 2027: mixes y canciones sueltas con enlace externo. Prefijo del enlace: a = álbum de Spotify, s = canción de Spotify, y = video de YouTube. */
 var MUSICA27=[
-  ["Mixes de DJs famosos","Para sesiones largas",[
-    ["A State of Trance Year Mix 2026", "Armin van Buuren · 2 horas", "a:75T0FqBPGWwvIdaRkWN8pa"],
-    ["Tomorrowland Belgium 2026", "Martin Garrix · mucha energía", "y:kTWag8xsPzY"],
-    ["Tomorrowland 2026", "David Guetta · canciones conocidas", "y:WvXoPuz2GTA"],
-    ["EDC 2026, set completo", "John Summit · house parejo", "y:dx1dIpT4utM"],
-    ["EDC Las Vegas 2026", "Tiësto · intervalos", "y:kG0SVvz9e-g"]
-  ]],
-  ["Electrónica","10 canciones, de calentamiento a enfriamiento",[
-    ["Beautiful Places", "Tiësto y Brieanna Grace · calentamiento", "s:3RteXOutkxVPSEP5syRAgo"],
-    ["Movin’ to the Sun", "HUGEL, Imael Angel y Ultra Naté · calentamiento", "s:25DgjoTlKK8KjstM4cZ8L2"],
-    ["Satisfy", "Calvin Harris y Jazzy · ritmo", "s:3AsOa3cNh8bqF4q1temSHE"],
-    ["Good Girl", "Cloonee, Prospa y Tristan Henry · ritmo", "s:263Ecah3YA4hVZHxR2Ex9p"],
-    ["Neck", "Mau P · subida", "s:6KrrcOQiX7NQ4h038wKTUy"],
-    ["Favour", "FISHER y Tones And I · subida", "s:44wR4NqR75eJMETxrz59Sr"],
-    ["Fancy Footwork", "Chris Lorenzo y Chromeo · sprint", "s:0BK6ACxpzK8nkWa3YKuunX"],
-    ["Meet Again", "Kaskade, Layton Giordani y Natalie Jane · sprint", "s:4XQqAGRG3jRH0fVmVpyOms"],
-    ["Sad Girls", "Bebe Rexha y David Guetta · último empujón", "s:7zeA0H3xPqjtft7PWjH5ot"],
-    ["Gone Gone Gone", "David Guetta, Teddy Swims y Tones And I · enfriamiento", "s:3Dy4xsff7c0fRaTJpA54yd"]
-  ]],
-  ["Grupera para indoor cycling","13 canciones y qué hacer en la bici",[
+  ["Gruperona 2027","13 rolas estilo indoor cycling y qué hacer en la bici",[
     ["Cómo Te Voy a Olvidar", "Los Ángeles Azules · sentado, poca resistencia", "s:1MF1pzji7AqT7yGN9TTkhM"],
     ["Que No Quede Huella", "Bronco · sube un poco la resistencia", "s:5nSvTvfiUssU61mVJDEgUk"],
     ["Sergio el Bailador", "Bronco · pedalea parejo", "s:43tnjb6nkWT5Lo3Y18JOc1"],
@@ -1691,21 +1671,43 @@ var MUSICA27=[
     ["La Chona", "Los Tucanes de Tijuana · fuerte en los coros", "y:XMimJe5qDFw"],
     ["Payaso de Rodeo", "Caballo Dorado · lo que te quede", "s:7yxcwJU9XBlUXgQ87h7SBm"],
     ["El Color de Tus Ojos", "Banda MS · suave, y luego estira", "s:1l77YWrGUp3qX3NS1rz7lq"]
+  ]],
+  ["Mixes DJ 2027","Sets de DJs famosos para sesiones largas",[
+    ["A State of Trance Year Mix 2026", "Armin van Buuren · 2 horas", "a:75T0FqBPGWwvIdaRkWN8pa"],
+    ["Tomorrowland Belgium 2026", "Martin Garrix · mucha energía", "y:kTWag8xsPzY"],
+    ["Tomorrowland 2026", "David Guetta · canciones conocidas", "y:WvXoPuz2GTA"],
+    ["EDC 2026, set completo", "John Summit · house parejo", "y:dx1dIpT4utM"],
+    ["EDC Las Vegas 2026", "Tiësto · intervalos", "y:kG0SVvz9e-g"]
+  ]],
+  ["Electrónica 2027","10 canciones, de calentamiento a enfriamiento",[
+    ["Beautiful Places", "Tiësto y Brieanna Grace · calentamiento", "s:3RteXOutkxVPSEP5syRAgo"],
+    ["Movin’ to the Sun", "HUGEL, Imael Angel y Ultra Naté · calentamiento", "s:25DgjoTlKK8KjstM4cZ8L2"],
+    ["Satisfy", "Calvin Harris y Jazzy · ritmo", "s:3AsOa3cNh8bqF4q1temSHE"],
+    ["Good Girl", "Cloonee, Prospa y Tristan Henry · ritmo", "s:263Ecah3YA4hVZHxR2Ex9p"],
+    ["Neck", "Mau P · subida", "s:6KrrcOQiX7NQ4h038wKTUy"],
+    ["Favour", "FISHER y Tones And I · subida", "s:44wR4NqR75eJMETxrz59Sr"],
+    ["Fancy Footwork", "Chris Lorenzo y Chromeo · sprint", "s:0BK6ACxpzK8nkWa3YKuunX"],
+    ["Meet Again", "Kaskade, Layton Giordani y Natalie Jane · sprint", "s:4XQqAGRG3jRH0fVmVpyOms"],
+    ["Sad Girls", "Bebe Rexha y David Guetta · último empujón", "s:7zeA0H3xPqjtft7PWjH5ot"],
+    ["Gone Gone Gone", "David Guetta, Teddy Swims y Tones And I · enfriamiento", "s:3Dy4xsff7c0fRaTJpA54yd"]
   ]]
 ];
 function musicUrl(k){ var id=k.slice(2); return {a:'https://open.spotify.com/album/',s:'https://open.spotify.com/track/',y:'https://www.youtube.com/watch?v='}[k.charAt(0)]+id; }
 function musica27(){
   return MUSICA27.map(function(g,i){
     var on=(ui.mz===i);
-    return '<button type="button" class="plhead mzh" data-a="mzOpen" data-v="'+i+'" aria-expanded="'+on+'"><span><b>'+esc(g[0])+' <span class="v27">2027</span></b><span class="small muted" style="display:block">'+esc(g[1])+'</span></span><span class="plarrow">'+(on?'−':'+')+'</span></button>'+
+    return '<button type="button" class="plhead mzh" data-a="mzOpen" data-v="'+i+'" aria-expanded="'+on+'"><span><b>'+esc(g[0])+'</b><span class="small muted" style="display:block">'+esc(g[1])+'</span></span><span class="plarrow">'+(on?'−':'+')+'</span></button>'+
       (on?g[2].map(function(x){ return '<a class="plitem" href="'+musicUrl(x[2])+'" target="_blank" rel="noopener"><span><b>'+esc(x[0])+'</b><span class="small muted" style="display:block">'+esc(x[1])+'</span></span><span class="plgo">'+(x[2].charAt(0)==='y'?'YouTube':'Spotify')+'</span></a>'; }).join(''):'');
   }).join('');
 }
+/* Accesos desde Hoy: abren la sección en Rutina */
+function masHoy(){ return '<div class="row" style="gap:10px;margin-bottom:14px"><button type="button" class="btn alt masb" data-a="irMusica">🎧 Música 2027</button><button type="button" class="btn alt masb" data-a="irExtras">🎬 Videos</button></div>'; }
+function irSeccion(id){ ui.dayView=null; ui.superOpen=false; ui.tab='rutina'; render(); var e=document.getElementById(id); window.scrollTo(0,e?e.getBoundingClientRect().top+window.pageYOffset-12:0); }
 function playlistRow(){
   var open=!!ui.plOpen, mine=String(CFG.playlistUrl||'').trim(), okMine=/^https:\/\//i.test(mine);
-  var h='<div class="card flat plrow"><button type="button" class="plhead" data-a="plToggle" aria-expanded="'+open+'"><span><b>🎧 Música para entrenar</b><span class="small muted" style="display:block">Mixes de DJs, electrónica, grupera y 10 playlists</span></span><span class="plarrow">'+(open?'−':'+')+'</span></button>';
+  var h='<div class="card nova plrow" id="secMusica"><button type="button" class="plhead" data-a="plToggle" aria-expanded="'+open+'"><span><b>🎧 Música 2027</b><span class="small muted" style="display:block">Gruperona, electrónica, mixes de DJs y más</span></span><span class="plarrow">'+(open?'−':'+')+'</span></button>';
   if(open){
-    h+='<div class="pllist">'+musica27()+'<div class="exh">Playlists de Spotify</div>';
+    h+='<div class="pllist">'+musica27()+'<div class="exh">Más playlists de Spotify</div>';
     PLAYLISTS.forEach(function(x){
       h+='<a class="plitem" href="https://open.spotify.com/playlist/'+x[2]+'" target="_blank" rel="noopener"><span><b>'+esc(x[0])+'</b><span class="small muted" style="display:block">'+esc(x[1])+'</span></span><span class="plgo">Abrir</span></a>';
     });
@@ -1736,7 +1738,7 @@ var EXTRAS_IG=[
 function extrasList(g){ return g[1].filter(function(x){ return x[4]!=='m' || wmOn(); }); }
 function extrasRow(){
   var open=!!ui.exOpen, n=EXTRAS_IG.reduce(function(a,g){ return a+extrasList(g).length; },0);
-  var h='<div class="card flat plrow"><button type="button" class="plhead" data-a="exToggle" aria-expanded="'+open+'"><span><b>🎬 Técnica y extras</b><span class="small muted" style="display:block">'+n+' videos en Instagram para complementar</span></span><span class="plarrow">'+(open?'−':'+')+'</span></button>';
+  var h='<div class="card nova plrow" id="secExtras"><button type="button" class="plhead" data-a="exToggle" aria-expanded="'+open+'"><span><b>🎬 Videos de técnica y extras</b><span class="small muted" style="display:block">'+n+' videos en Instagram para complementar</span></span><span class="plarrow">'+(open?'−':'+')+'</span></button>';
   if(open){
     h+='<p class="small muted" style="margin:10px 0 0">Son un complemento: no cambian ni sustituyen tu rutina. Los videos son de sus creadores y se abren en Instagram. Si algo te duele, detente y escríbele a AG.</p>';
     EXTRAS_IG.forEach(function(g){
@@ -2330,8 +2332,8 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Kilos o libras.',text:'Anota el peso de cada ejercicio en la unidad que uses en tu gym.'});
   B.push({t:'li',lead:'Cargas semana a semana.',text:'Historial por fecha, cómo se sintió y recomendaciones de qué subir y qué afinar.'});
   B.push({t:'li',lead:'Consultar.',text:'Tus dudas de cargas o técnica le llegan a tu nutriólogo por WhatsApp con tu último registro.'});
-  B.push({t:'li',lead:'Técnica y extras.',text:'Videos de Instagram en Rutina, solo como complemento de tu plan.'});
-  B.push({t:'li',lead:'Música para entrenar.',text:'Mixes de DJs, electrónica 2027, grupera para la bici y 10 playlists en Rutina.'});
+  B.push({t:'li',lead:'Videos de técnica y extras.',text:'Videos de Instagram, arriba en Rutina, solo como complemento de tu plan.'});
+  B.push({t:'li',lead:'Música 2027.',text:'Gruperona 2027 estilo indoor cycling, Electrónica 2027, Mixes DJ 2027 y 10 playlists más, arriba en Rutina.'});
   B.push({t:'li',lead:'Fotos de progreso.',text:'Frente, perfil y cara cada semana, más tu foto 13: Mi nuevo yo.'});
   B.push({t:'li',lead:'Lista de súper.',text:'Tu lista de la semana en Dieta, a tu WhatsApp o en PDF, y cada sábado a las 8 am en Hoy.'});
   B.push({t:'li',lead:'Mi plan y renovación.',text:'En la Tienda ves tu avance de los 90 días y renuevas por WhatsApp.'});
@@ -2366,8 +2368,8 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Tus músculos.',text:'La app cuenta tus series por músculo con lo que anotas y las compara con tu meta de la semana. Antes de cada sesión te dice qué músculos ya descansaron. Es una estimación: si todavía te duele, descansa.'});
   B.push({t:'li',lead:'Tus récords.',text:'Cuando levantas más peso que nunca, o haces más repeticiones con tu mejor peso, la app te avisa y lo guarda.'});
   B.push({t:'li',lead:'Dudas en todo momento.',text:'Toca Consultar en cualquier ejercicio y el mensaje a tu nutriólogo sale por WhatsApp con tu ejercicio y tu último registro. Para cualquier otra duda, usa Escribir a '+CONTACT_NAME+' al final de cada pantalla.'});
-  B.push({t:'li',lead:'Técnica y extras.',text:'Al final de Rutina hay videos de Instagram para aprender técnica o variar. Son un complemento y no cambian tu rutina.'});
-  B.push({t:'li',lead:'Música para entrenar.',text:'En Rutina tienes mixes de DJs, electrónica 2027, una lista grupera para indoor cycling y 10 playlists de Spotify.'});
+  B.push({t:'li',lead:'Videos de técnica y extras.',text:'En Hoy y arriba en Rutina hay videos de Instagram para aprender técnica o variar. Son un complemento y no cambian tu rutina.'});
+  B.push({t:'li',lead:'Música 2027.',text:'Está en Hoy y arriba en Rutina: Gruperona 2027 estilo indoor cycling, Electrónica 2027, Mixes DJ 2027 y 10 playlists más.'});
 
   B.push({t:'h2',text:'En tu cocina'});
   B.push({t:'li',lead:'Lista de súper.',text:'En Dieta toca Mi lista de súper: sale por pasillo, con cantidades para comprar en crudo ya calculadas para tus porciones de la semana. La palomeas mientras compras, te la mandas a tu WhatsApp o la guardas en PDF.'});
@@ -2845,6 +2847,8 @@ var H = {
     try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(v).then(ok,function(){ toast('Mantén presionada la CLABE para copiarla'); }); return; } }catch(e){}
     toast('Mantén presionada la CLABE para copiarla');
   },
+  irMusica:function(){ ui.plOpen=true; irSeccion('secMusica'); },
+  irExtras:function(){ ui.exOpen=true; irSeccion('secExtras'); },
   exToggle:function(){ ui.exOpen=!ui.exOpen; render(); },
   mzOpen:function(el){ var i=Number(el.dataset.v); ui.mz=(ui.mz===i?null:i); render(); },
   plToggle:function(){ ui.plOpen=!ui.plOpen; render(); },
