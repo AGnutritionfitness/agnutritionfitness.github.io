@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-27f';
+window.AG_VERSION='2026-12-27g';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -1657,21 +1657,6 @@ var PLAYLISTS=[
 ];
 /* Música 2027: mixes y canciones sueltas con enlace externo. Prefijo del enlace: a = álbum de Spotify, s = canción de Spotify, y = video de YouTube. */
 var MUSICA27=[
-  ["Gruperona 2027","13 rolas estilo indoor cycling y qué hacer en la bici",[
-    ["Cómo Te Voy a Olvidar", "Los Ángeles Azules · sentado, poca resistencia", "s:1MF1pzji7AqT7yGN9TTkhM"],
-    ["Que No Quede Huella", "Bronco · sube un poco la resistencia", "s:5nSvTvfiUssU61mVJDEgUk"],
-    ["Sergio el Bailador", "Bronco · pedalea parejo", "s:43tnjb6nkWT5Lo3Y18JOc1"],
-    ["La Niña Fresa", "Banda Zeta · acelera en los coros", "s:43SjpY3xz67baDqtBDrb7H"],
-    ["Tragos Amargos", "Ramón Ayala · resistencia alta, sin prisa", "s:7ENNmSQQajwKTPX0m7ejYA"],
-    ["Ya Supérame", "Grupo Firme · de pie en los coros", "s:6HIIuuUIEzH1meVdGbMXyf"],
-    ["La Culebra", "Banda Machos · 30 segundos rápido, 30 suave", "s:2l0KCXDRaSXjFtmGJFZade"],
-    ["Ya Borracho", "Herencia de Grandes · baja la resistencia y respira", "y:7SsmyjVF1Oo"],
-    ["Tus Mentiras", "Moy Bobadilla, Grupo Firme y Max Peraza · última subida pesada", "y:ZhtprzFkUKc"],
-    ["El Sonidito", "Hechizeros Band · intervalos cortos", "s:3kCeW0fmkrLBWCpEGazRMR"],
-    ["La Chona", "Los Tucanes de Tijuana · fuerte en los coros", "y:XMimJe5qDFw"],
-    ["Payaso de Rodeo", "Caballo Dorado · lo que te quede", "s:7yxcwJU9XBlUXgQ87h7SBm"],
-    ["El Color de Tus Ojos", "Banda MS · suave, y luego estira", "s:1l77YWrGUp3qX3NS1rz7lq"]
-  ]],
   ["Mixes DJ 2027","Sets de DJs famosos para sesiones largas",[
     ["A State of Trance Year Mix 2026", "Armin van Buuren · 2 horas", "a:75T0FqBPGWwvIdaRkWN8pa"],
     ["Tomorrowland Belgium 2026", "Martin Garrix · mucha energía", "y:kTWag8xsPzY"],
@@ -1690,6 +1675,11 @@ var MUSICA27=[
     ["Meet Again", "Kaskade, Layton Giordani y Natalie Jane · sprint", "s:4XQqAGRG3jRH0fVmVpyOms"],
     ["Sad Girls", "Bebe Rexha y David Guetta · último empujón", "s:7zeA0H3xPqjtft7PWjH5ot"],
     ["Gone Gone Gone", "David Guetta, Teddy Swims y Tones And I · enfriamiento", "s:3Dy4xsff7c0fRaTJpA54yd"]
+  ]],
+  ["Gruperona remix 2027","3 remixes gruperos para cerrar con todo",[
+    ["Gruperronas Cardio Mix 2026","DJSAULIVAN · 10 minutos","y:Nw8UWBjTxQQ"],
+    ["La Chona (Tech House)","DJSOLANA · casi 4 minutos","y:NEsf1xX6L9o"],
+    ["El Sonidito (Electro Club Mix)","Hechizeros Band · 3 minutos y medio","s:2RNDFhSGIf662q5h3j13gg"]
   ]]
 ];
 function musicUrl(k){ var id=k.slice(2); return {a:'https://open.spotify.com/album/',s:'https://open.spotify.com/track/',y:'https://www.youtube.com/watch?v='}[k.charAt(0)]+id; }
@@ -1705,7 +1695,7 @@ function masHoy(){ return '<div class="row" style="gap:10px;margin-bottom:14px">
 function irSeccion(id){ ui.dayView=null; ui.superOpen=false; ui.tab='rutina'; render(); var e=document.getElementById(id); window.scrollTo(0,e?e.getBoundingClientRect().top+window.pageYOffset-12:0); }
 function playlistRow(){
   var open=!!ui.plOpen, mine=String(CFG.playlistUrl||'').trim(), okMine=/^https:\/\//i.test(mine);
-  var h='<div class="card nova plrow" id="secMusica"><button type="button" class="plhead" data-a="plToggle" aria-expanded="'+open+'"><span><b>🎧 Música 2027</b><span class="small muted" style="display:block">Gruperona, electrónica, mixes de DJs y más</span></span><span class="plarrow">'+(open?'−':'+')+'</span></button>';
+  var h='<div class="card nova plrow" id="secMusica"><button type="button" class="plhead" data-a="plToggle" aria-expanded="'+open+'"><span><b>🎧 Música 2027</b><span class="small muted" style="display:block">Mixes de DJs, electrónica, gruperas remix y más</span></span><span class="plarrow">'+(open?'−':'+')+'</span></button>';
   if(open){
     h+='<div class="pllist">'+musica27()+'<div class="exh">Más playlists de Spotify</div>';
     PLAYLISTS.forEach(function(x){
@@ -2333,7 +2323,7 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Cargas semana a semana.',text:'Historial por fecha, cómo se sintió y recomendaciones de qué subir y qué afinar.'});
   B.push({t:'li',lead:'Consultar.',text:'Tus dudas de cargas o técnica le llegan a tu nutriólogo por WhatsApp con tu último registro.'});
   B.push({t:'li',lead:'Videos de técnica y extras.',text:'Videos de Instagram, arriba en Rutina, solo como complemento de tu plan.'});
-  B.push({t:'li',lead:'Música 2027.',text:'Gruperona 2027 estilo indoor cycling, Electrónica 2027, Mixes DJ 2027 y 10 playlists más, arriba en Rutina.'});
+  B.push({t:'li',lead:'Música 2027.',text:'Mixes DJ 2027, Electrónica 2027, Gruperona remix 2027 y 10 playlists más, arriba en Rutina.'});
   B.push({t:'li',lead:'Fotos de progreso.',text:'Frente, perfil y cara cada semana, más tu foto 13: Mi nuevo yo.'});
   B.push({t:'li',lead:'Lista de súper.',text:'Tu lista de la semana en Dieta, a tu WhatsApp o en PDF, y cada sábado a las 8 am en Hoy.'});
   B.push({t:'li',lead:'Mi plan y renovación.',text:'En la Tienda ves tu avance de los 90 días y renuevas por WhatsApp.'});
@@ -2369,7 +2359,7 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Tus récords.',text:'Cuando levantas más peso que nunca, o haces más repeticiones con tu mejor peso, la app te avisa y lo guarda.'});
   B.push({t:'li',lead:'Dudas en todo momento.',text:'Toca Consultar en cualquier ejercicio y el mensaje a tu nutriólogo sale por WhatsApp con tu ejercicio y tu último registro. Para cualquier otra duda, usa Escribir a '+CONTACT_NAME+' al final de cada pantalla.'});
   B.push({t:'li',lead:'Videos de técnica y extras.',text:'En Hoy y arriba en Rutina hay videos de Instagram para aprender técnica o variar. Son un complemento y no cambian tu rutina.'});
-  B.push({t:'li',lead:'Música 2027.',text:'Está en Hoy y arriba en Rutina: Gruperona 2027 estilo indoor cycling, Electrónica 2027, Mixes DJ 2027 y 10 playlists más.'});
+  B.push({t:'li',lead:'Música 2027.',text:'Está en Hoy y arriba en Rutina: Mixes DJ 2027, Electrónica 2027, Gruperona remix 2027 y 10 playlists más.'});
 
   B.push({t:'h2',text:'En tu cocina'});
   B.push({t:'li',lead:'Lista de súper.',text:'En Dieta toca Mi lista de súper: sale por pasillo, con cantidades para comprar en crudo ya calculadas para tus porciones de la semana. La palomeas mientras compras, te la mandas a tu WhatsApp o la guardas en PDF.'});
