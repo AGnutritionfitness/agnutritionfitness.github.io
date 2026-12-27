@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-27b';
+window.AG_VERSION='2026-12-27c';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -108,6 +108,7 @@ h3{font-size:18px;font-weight:700}
 .plgo{flex:none;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mustard)}
 .plmine b{color:var(--mustard)}
 .plrow{margin-top:14px}
+.mzh{padding:12px 0;border-bottom:1px solid var(--line)}
 .exh{margin-top:16px;font-size:13px;font-weight:700;color:var(--mustard)}
 .soon{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mustard);border:1px solid var(--mustard);border-radius:999px;padding:5px 10px}
 .motiv{border-left:3px solid var(--mustard)}
@@ -1649,11 +1650,56 @@ var PLAYLISTS=[
   ['EDM Workout','Electrónica para entrenar','36pf5sXBTmMtA4QlLIbPyJ'],
   ['Hip Hop Workout Bangers','Hip hop para darlo todo','7basa2asDBQp5nW1X9dhto']
 ];
+/* Música 2027: mixes y canciones sueltas con enlace externo. Prefijo del enlace: a = álbum de Spotify, s = canción de Spotify, y = video de YouTube. */
+var MUSICA27=[
+  ["Mixes de DJs famosos","Para sesiones largas",[
+    ["A State of Trance Year Mix 2026", "Armin van Buuren · 2 horas", "a:75T0FqBPGWwvIdaRkWN8pa"],
+    ["Tomorrowland Belgium 2026", "Martin Garrix · mucha energía", "y:kTWag8xsPzY"],
+    ["Tomorrowland 2026", "David Guetta · canciones conocidas", "y:WvXoPuz2GTA"],
+    ["EDC 2026, set completo", "John Summit · house parejo", "y:dx1dIpT4utM"],
+    ["EDC Las Vegas 2026", "Tiësto · intervalos", "y:kG0SVvz9e-g"]
+  ]],
+  ["Electrónica","10 canciones, de calentamiento a enfriamiento",[
+    ["Beautiful Places", "Tiësto y Brieanna Grace · calentamiento", "s:3RteXOutkxVPSEP5syRAgo"],
+    ["Movin’ to the Sun", "HUGEL, Imael Angel y Ultra Naté · calentamiento", "s:25DgjoTlKK8KjstM4cZ8L2"],
+    ["Satisfy", "Calvin Harris y Jazzy · ritmo", "s:3AsOa3cNh8bqF4q1temSHE"],
+    ["Good Girl", "Cloonee, Prospa y Tristan Henry · ritmo", "s:263Ecah3YA4hVZHxR2Ex9p"],
+    ["Neck", "Mau P · subida", "s:6KrrcOQiX7NQ4h038wKTUy"],
+    ["Favour", "FISHER y Tones And I · subida", "s:44wR4NqR75eJMETxrz59Sr"],
+    ["Fancy Footwork", "Chris Lorenzo y Chromeo · sprint", "s:0BK6ACxpzK8nkWa3YKuunX"],
+    ["Meet Again", "Kaskade, Layton Giordani y Natalie Jane · sprint", "s:4XQqAGRG3jRH0fVmVpyOms"],
+    ["Sad Girls", "Bebe Rexha y David Guetta · último empujón", "s:7zeA0H3xPqjtft7PWjH5ot"],
+    ["Gone Gone Gone", "David Guetta, Teddy Swims y Tones And I · enfriamiento", "s:3Dy4xsff7c0fRaTJpA54yd"]
+  ]],
+  ["Grupera para indoor cycling","13 canciones y qué hacer en la bici",[
+    ["Cómo Te Voy a Olvidar", "Los Ángeles Azules · sentado, poca resistencia", "s:1MF1pzji7AqT7yGN9TTkhM"],
+    ["Que No Quede Huella", "Bronco · sube un poco la resistencia", "s:5nSvTvfiUssU61mVJDEgUk"],
+    ["Sergio el Bailador", "Bronco · pedalea parejo", "s:43tnjb6nkWT5Lo3Y18JOc1"],
+    ["La Niña Fresa", "Banda Zeta · acelera en los coros", "s:43SjpY3xz67baDqtBDrb7H"],
+    ["Tragos Amargos", "Ramón Ayala · resistencia alta, sin prisa", "s:7ENNmSQQajwKTPX0m7ejYA"],
+    ["Ya Supérame", "Grupo Firme · de pie en los coros", "s:6HIIuuUIEzH1meVdGbMXyf"],
+    ["La Culebra", "Banda Machos · 30 segundos rápido, 30 suave", "s:2l0KCXDRaSXjFtmGJFZade"],
+    ["Ya Borracho", "Herencia de Grandes · baja la resistencia y respira", "y:7SsmyjVF1Oo"],
+    ["Tus Mentiras", "Moy Bobadilla, Grupo Firme y Max Peraza · última subida pesada", "y:ZhtprzFkUKc"],
+    ["El Sonidito", "Hechizeros Band · intervalos cortos", "s:3kCeW0fmkrLBWCpEGazRMR"],
+    ["La Chona", "Los Tucanes de Tijuana · fuerte en los coros", "y:NhQlgl86iNU"],
+    ["Payaso de Rodeo", "Caballo Dorado · lo que te quede", "s:7yxcwJU9XBlUXgQ87h7SBm"],
+    ["El Color de Tus Ojos", "Banda MS · suave, y luego estira", "s:1l77YWrGUp3qX3NS1rz7lq"]
+  ]]
+];
+function musicUrl(k){ var id=k.slice(2); return {a:'https://open.spotify.com/album/',s:'https://open.spotify.com/track/',y:'https://www.youtube.com/watch?v='}[k.charAt(0)]+id; }
+function musica27(){
+  return MUSICA27.map(function(g,i){
+    var on=(ui.mz===i);
+    return '<button type="button" class="plhead mzh" data-a="mzOpen" data-v="'+i+'" aria-expanded="'+on+'"><span><b>'+esc(g[0])+' <span class="v27">2027</span></b><span class="small muted" style="display:block">'+esc(g[1])+'</span></span><span class="plarrow">'+(on?'−':'+')+'</span></button>'+
+      (on?g[2].map(function(x){ return '<a class="plitem" href="'+musicUrl(x[2])+'" target="_blank" rel="noopener"><span><b>'+esc(x[0])+'</b><span class="small muted" style="display:block">'+esc(x[1])+'</span></span><span class="plgo">'+(x[2].charAt(0)==='y'?'YouTube':'Spotify')+'</span></a>'; }).join(''):'');
+  }).join('');
+}
 function playlistRow(){
   var open=!!ui.plOpen, mine=String(CFG.playlistUrl||'').trim(), okMine=/^https:\/\//i.test(mine);
-  var h='<div class="card flat plrow"><button type="button" class="plhead" data-a="plToggle" aria-expanded="'+open+'"><span><b>🎧 Música para entrenar</b><span class="small muted" style="display:block">10 playlists gratis en Spotify</span></span><span class="plarrow">'+(open?'−':'+')+'</span></button>';
+  var h='<div class="card flat plrow"><button type="button" class="plhead" data-a="plToggle" aria-expanded="'+open+'"><span><b>🎧 Música para entrenar</b><span class="small muted" style="display:block">Mixes de DJs, electrónica, grupera y 10 playlists</span></span><span class="plarrow">'+(open?'−':'+')+'</span></button>';
   if(open){
-    h+='<div class="pllist">';
+    h+='<div class="pllist">'+musica27()+'<div class="exh">Playlists de Spotify</div>';
     PLAYLISTS.forEach(function(x){
       h+='<a class="plitem" href="https://open.spotify.com/playlist/'+x[2]+'" target="_blank" rel="noopener"><span><b>'+esc(x[0])+'</b><span class="small muted" style="display:block">'+esc(x[1])+'</span></span><span class="plgo">Abrir</span></a>';
     });
@@ -2277,7 +2323,7 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Cargas semana a semana.',text:'Historial por fecha, cómo se sintió y recomendaciones de qué subir y qué afinar.'});
   B.push({t:'li',lead:'Consultar.',text:'Tus dudas de cargas o técnica le llegan a tu nutriólogo por WhatsApp con tu último registro.'});
   B.push({t:'li',lead:'Técnica y extras.',text:'Videos de Instagram en Rutina, solo como complemento de tu plan.'});
-  B.push({t:'li',lead:'Música para entrenar.',text:'10 playlists de Spotify en Rutina.'});
+  B.push({t:'li',lead:'Música para entrenar.',text:'Mixes de DJs, electrónica 2027, grupera para la bici y 10 playlists en Rutina.'});
   B.push({t:'li',lead:'Fotos de progreso.',text:'Frente, perfil y cara cada semana, más tu foto 13: Mi nuevo yo.'});
   B.push({t:'li',lead:'Lista de súper.',text:'Tu lista de la semana en Dieta, a tu WhatsApp o en PDF, y cada sábado a las 8 am en Hoy.'});
   B.push({t:'li',lead:'Mi plan y renovación.',text:'En la Tienda ves tu avance de los 90 días y renuevas por WhatsApp.'});
@@ -2313,7 +2359,7 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Tus récords.',text:'Cuando levantas más peso que nunca, o haces más repeticiones con tu mejor peso, la app te avisa y lo guarda.'});
   B.push({t:'li',lead:'Dudas en todo momento.',text:'Toca Consultar en cualquier ejercicio y el mensaje a tu nutriólogo sale por WhatsApp con tu ejercicio y tu último registro. Para cualquier otra duda, usa Escribir a '+CONTACT_NAME+' al final de cada pantalla.'});
   B.push({t:'li',lead:'Técnica y extras.',text:'Al final de Rutina hay videos de Instagram para aprender técnica o variar. Son un complemento y no cambian tu rutina.'});
-  B.push({t:'li',lead:'Música para entrenar.',text:'En Rutina tienes 10 playlists de Spotify listas para ponerle ritmo a tu sesión.'});
+  B.push({t:'li',lead:'Música para entrenar.',text:'En Rutina tienes mixes de DJs, electrónica 2027, una lista grupera para indoor cycling y 10 playlists de Spotify.'});
 
   B.push({t:'h2',text:'En tu cocina'});
   B.push({t:'li',lead:'Lista de súper.',text:'En Dieta toca Mi lista de súper: sale por pasillo, con cantidades para comprar en crudo ya calculadas para tus porciones de la semana. La palomeas mientras compras, te la mandas a tu WhatsApp o la guardas en PDF.'});
@@ -2791,6 +2837,7 @@ var H = {
     toast('Mantén presionada la CLABE para copiarla');
   },
   exToggle:function(){ ui.exOpen=!ui.exOpen; render(); },
+  mzOpen:function(el){ var i=Number(el.dataset.v); ui.mz=(ui.mz===i?null:i); render(); },
   plToggle:function(){ ui.plOpen=!ui.plOpen; render(); },
   askOpen:function(el){ ui.ask=true; ui.askEx=(el&&el.dataset&&el.dataset.n)||null; render(); },
   askClose:function(){ ui.ask=false; ui.askEx=null; render(); },
