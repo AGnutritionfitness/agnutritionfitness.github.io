@@ -23,7 +23,7 @@ window.__agErr=function(m){try{var a=document.getElementById('app')||document.bo
 window.addEventListener('error',function(e){window.__agErr((e&&e.message)||'error');});
 window.addEventListener('unhandledrejection',function(e){});
 /* Actualización automática: compara la versión de esta página con version.txt y, si cambió, recarga una sola vez. */
-window.AG_VERSION='2026-12-27d';
+window.AG_VERSION='2026-12-27e';
 try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
     t=(t||'').trim(); if(!t || t===window.AG_VERSION) return;
@@ -108,6 +108,12 @@ h3{font-size:18px;font-weight:700}
 .plgo{flex:none;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mustard)}
 .plmine b{color:var(--mustard)}
 .plrow{margin-top:14px}
+.fvi,.fvb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.fvi{margin-top:10px}.fvi+.fvi{margin-top:0}
+.fvl{display:grid;gap:8px;margin-top:8px}
+.fvb{width:100%;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:#000;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.fvb>span:first-child,.fvi>span:first-child{min-width:0;overflow-wrap:anywhere}
+.fvp{flex:none;color:var(--nova);font-weight:700;font-size:15px}
 .mzh{padding:12px 0;border-bottom:1px solid var(--line)}
 .exh{margin-top:16px;font-size:13px;font-weight:700;color:var(--mustard)}
 .soon{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mustard);border:1px solid var(--mustard);border-radius:999px;padding:5px 10px}
@@ -1500,7 +1506,7 @@ function viewHoy(){
     '<div style="margin-top:16px"><b>Sueño de anoche</b><div class="small muted" style="margin-bottom:8px">Meta: 7 a 9 horas</div><div class="chips">';
   [5,6,7,8,9].forEach(function(hr){ h+='<button class="chip '+(rec.sleep===hr?'on':'')+'" data-a="sleep" data-v="'+hr+'">'+hr+' h</button>'; });
   h+='</div></div>';
-  h+='<div class="chips" style="margin-top:14px"><button class="chip '+(rec.plan?'on':'')+'" data-a="hplan">Comí según mi plan</button>';
+  h+='<div class="chips" style="margin-top:14px"><button class="chip '+(rec.plan?'on':'')+'" data-a="hplan">Comí según mi plan</button><button class="chip" data-a="favGo">Registrar comida</button>';
   if(p.powder) h+='<button class="chip '+(rec.powder?'on':'')+'" data-a="hpow">Proteína en polvo</button>';
   if(p.fiber)  h+='<button class="chip '+(rec.fiber?'on':'')+'" data-a="hfib">Fibra</button>';
   h+='</div><p class="small muted" style="margin-top:10px">Día ganado: sesión hecha, agua completa, 7 horas o más de sueño y comida según tu plan.</p></div>';
@@ -1836,16 +1842,16 @@ function viewDieta(){
   h+='<div class="card"><div class="small muted">Tu meta diaria</div><div class="kcal disp">'+PLAN.kcal+'<span class="small muted" style="font-family:Barlow,sans-serif;font-weight:500"> kcal</span></div>'+
      '<div class="macros"><div><b>'+PLAN.protein+' g</b><span class="small muted">Proteína</span></div><div><b>'+PLAN.carbs+' g</b><span class="small muted">Carbohidratos</span></div><div><b>'+PLAN.fat+' g</b><span class="small muted">Grasas</span></div></div>'+
      '<p class="small muted" style="margin-top:12px">Calculado con la fórmula Mifflin-St Jeor: tu cuerpo gasta unas '+PLAN.tdee+' kcal al día'+(PLAN.mode==='bajar'?'; el déficit está limitado para que bajes como máximo 1% de tu peso por semana':'')+'. '+esc(PLAN.note)+'</p></div>';
-  h+=wDietaCard()+ayCard();
+  h+=favCard()+wDietaCard()+ayCard();
   h+='<div class="chips" style="margin-bottom:12px" role="tablist">';
   DAYS7.forEach(function(d,i){ h+='<button role="tab" class="chip '+(ui.dday===i?'on':'')+'" data-a="dday" data-v="'+i+'">'+d.slice(0,3)+'</button>'; });
   h+='</div><div class="card"><h3 style="margin-bottom:6px">'+DAYS7[ui.dday]+' (semana '+wk+')</h3>';
   var tk=0,tp=0;
-  dayMenu(ui.dday,wk).forEach(function(m){
+  dayMenu(ui.dday,wk).forEach(function(m,mi){
     tk+=m.kcal; tp+=m.prot;
     h+='<div class="meal"><div class="mt"><b>'+MEAL_N[m.m]+': '+esc(m.name)+'</b><span class="small muted" style="white-space:nowrap">'+m.kcal+' kcal</span></div><ul>';
     m.lines.forEach(function(l){ h+='<li>'+esc(l)+'</li>'; });
-    h+='</ul></div>';
+    h+='</ul>'+mealBtns(mi,m)+'</div>';
   });
   h+='<p class="small muted" style="margin-top:6px">Total del día: aprox. '+tk+' kcal y '+tp+' g de proteína. Las porciones son de alimento ya cocido.</p>';
   if(tp<PLAN.protein*0.9){
@@ -2227,6 +2233,7 @@ function coachBlocks(scope){
   var mr=measRows();
   if(mr.length){ B.push({t:'h2',text:'Medidas (cm)'}); B.push({t:'grid',head:['Medida','Día 1','Sem 4','Sem 8','Sem 12','Cambio'],rows:mr,w:[40,24,24,24,24,30]}); }
   B.push({t:'p',text:'Plan actual: '+PLAN.kcal+' kcal y '+PLAN.protein+' g de proteína'+(S.fase?', etapa de '+(S.fase.t==='vol'?'volumen':'marcado')+' desde el '+fmtDate(S.fase.d):'')+(S.aj&&S.aj.k?', con ajuste de '+(S.aj.k>0?'+':'')+S.aj.k+' kcal desde el '+fmtDate(S.aj.d):'')+'.'});
+  var CR=comiReport(fromD,toD); if(CR) B.push({t:'p',text:CR});
   B.push({t:'h2',text:'Cargas por ejercicio'});
   var deltas=exerciseDeltas(fromD,toD);
   if(deltas.length){
@@ -2311,6 +2318,7 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Etapas de volumen y marcado.',text:'8 semanas con calorías y proteína ajustadas a esa meta, cuando ya te toca.'});
   B.push({t:'li',lead:'Reto de 14 días.',text:'Tres tareas diarias para desatorarte.'});
   B.push({t:'li',lead:'Tus músculos.',text:'Series por músculo a la semana, qué grupo ya descansó y tus récords.'});
+  B.push({t:'li',lead:'Comidas favoritas.',text:'Guarda lo que comes seguido y regístralo con un toque en Dieta.'});
   B.push({t:'li',lead:'Ayuno.',text:'Cronómetro opcional de 12, 14 o 16 horas en Dieta.'});
   B.push({t:'li',lead:'Mi meta 2027.',text:'Escríbela y la ves cada día en Hoy.'});
   B.push({t:'li',lead:'Compromiso de 90 días.',text:'Lo firmas con el dedo y en Hoy ves la cuenta regresiva para tu nuevo yo.'});
@@ -2365,6 +2373,7 @@ function welcomeBlocks(){
   B.push({t:'li',lead:'Lista de súper.',text:'En Dieta toca Mi lista de súper: sale por pasillo, con cantidades para comprar en crudo ya calculadas para tus porciones de la semana. La palomeas mientras compras, te la mandas a tu WhatsApp o la guardas en PDF.'});
   B.push({t:'li',lead:'Sábado de súper.',text:'Cada sábado desde las 8 am, al abrir la app, tu lista de la siguiente semana te espera en Hoy, lista para mandarla con un toque.'});
 
+  B.push({t:'li',lead:'Comidas favoritas.',text:'En Dieta, toca la estrella de un platillo o agrega tu propia comida. Después la registras con un toque y ves cuánto llevas de calorías y proteína. Es opcional. Si cumpliste tu menú, marca también "Comí según mi plan" en Hoy.'});
   B.push({t:'li',lead:'Ayuno, si te acomoda.',text:'En Dieta hay un cronómetro de 12, 14 o 16 horas. Comes lo mismo de tu plan en menos horas; no es para comer menos ni para compensar. No lo uses si estás embarazada o lactando, tienes diabetes, tomas medicamento para el azúcar o la presión, o has tenido problemas con la comida.'});
 
   B.push({t:'h2',text:'Tus 3 meses'});
@@ -2801,7 +2810,7 @@ function finishOnboarding(){
     start:todayIso(), wmFrom:todayIso()
   };
   S.waSelf=String(draft.wa||'').replace(/\D/g,'');
-  S.cycleIdx=0; S.swap={}; S.miss={}; S.done={}; S.weights={}; S.levelSeen=0; S.summitSeen=false; S.fase=null; S.aj=null; S.reto=null; S.volW0=null; S.atoHide=null; S.ay=null; S.v27=null;
+  S.cycleIdx=0; S.swap={}; S.miss={}; S.done={}; S.weights={}; S.levelSeen=0; S.summitSeen=false; S.fase=null; S.aj=null; S.reto=null; S.volW0=null; S.atoHide=null; S.ay=null; S.comi={}; S.v27=null;
   S.commit={start:todayIso(),end:addDays(todayIso(),COMMIT_DAYS-1),signedOn:todayIso(),sig:draft.sig||null}; draft.sig='';
   persist(); ui.tab='hoy'; ui.week=null; ui.cday=null; ui.welcome=true; render(); window.scrollTo(0,0);
 }
@@ -3859,6 +3868,45 @@ function ayCard(){
 }
 function ayHoy(){ return S.ay&&S.ay.on ? '<div class="card nova"><div class="row sp"><h3>Tu ayuno de '+S.ay.h+' h</h3><button type="button" class="btn alt sm" data-a="ayStop">Terminar</button></div><div id="ayBox">'+ayInner()+'</div></div>' : ''; }
 setInterval(function(){ var b=document.getElementById('ayBox'); if(b&&S.ay&&S.ay.on) b.innerHTML=ayInner(); },30000);
+/* ---- Comidas favoritas: registrar con un toque ----
+   S.fav=[{n,k,p}] favoritas (nombre, kcal, proteína)   S.comi={fecha:[{n,k,p}]} lo que se registró cada día.
+   No marca solo "Comí según mi plan": eso lo decide la persona. */
+function favs(){ return Array.isArray(S.fav)?S.fav:(S.fav=[]); }
+function comiHoy(){ if(!S.comi||typeof S.comi!=='object') S.comi={}; return S.comi[todayIso()]||[]; }
+function favIdx(n){ var i=-1; favs().forEach(function(x,j){ if(norm(x.n)===norm(n)) i=j; }); return i; }
+function comiSum(l){ return l.reduce(function(a,x){ return {k:a.k+(Number(x.k)||0),p:a.p+(Number(x.p)||0)}; },{k:0,p:0}); }
+function comiAdd(x){
+  var d=todayIso(), l=comiHoy(); S.comi[d]=l.concat([{n:x.n,k:x.k,p:x.p}]);
+  persist(); render(); toast(x.n+': registrada');
+}
+function favAdd(x){
+  if(favs().length>=20){ toast('Ya tienes 20 favoritas. Quita una para agregar otra.'); return false; }
+  S.fav=favs().concat([{n:x.n,k:x.k,p:x.p}]); return true;
+}
+function favMacro(x){ return (Number(x.k)||0)+' kcal'+(Number(x.p)?', '+Number(x.p)+' g de proteína':''); }
+function favCard(){
+  var L=comiHoy(), t=comiSum(L), F=favs(), h='<div class="card nova" id="favCard"><div class="row sp"><h3>Lo que comí hoy</h3>'+(F.length?'<button type="button" class="btn ghost sm" data-a="favEdit">'+(ui.favEdit?'Listo':'Editar')+'</button>':'')+'</div>';
+  h+='<p style="margin:6px 0 8px"><b>'+t.k+'</b> de '+PLAN.kcal+' kcal, <b>'+t.p+'</b> de '+PLAN.protein+' g de proteína</p><div class="bar" aria-hidden="true"><i style="background:var(--nova);width:'+Math.min(100,Math.round(t.k/PLAN.kcal*100))+'%"></i></div>';
+  L.forEach(function(x,i){ h+='<div class="fvi"><span><b>'+esc(x.n)+'</b><span class="small muted" style="display:block">'+favMacro(x)+'</span></span><button type="button" class="btn ghost sm" data-a="comiDel" data-v="'+i+'" aria-label="Quitar '+esc(x.n)+' de hoy">Quitar</button></div>'; });
+  h+='<div class="exh" style="color:var(--nova)">Mis favoritas</div>';
+  if(!F.length) h+='<p class="small muted" style="margin-top:4px">Toca la estrella ☆ de un platillo de tu menú, o agrega tu propia comida. Después la registras con un toque.</p>';
+  else h+='<div class="fvl">'+F.map(function(x,i){
+    return '<button type="button" class="fvb" data-a="'+(ui.favEdit?'favDel':'favLog')+'" data-v="'+i+'" aria-label="'+(ui.favEdit?'Borrar de favoritas: ':'Registrar ')+esc(x.n)+'"><span><b>'+esc(x.n)+'</b><span class="small muted" style="display:block">'+favMacro(x)+'</span></span><span class="fvp">'+(ui.favEdit?'Borrar':'+')+'</span></button>';
+  }).join('')+'</div>';
+  if(ui.favNew) h+='<div style="margin-top:14px"><label class="f">¿Qué comiste?<input id="fvN" maxlength="60" placeholder="Ej. torta de jamón"></label><div class="row" style="gap:10px"><label class="f" style="flex:1;min-width:0">Calorías<input id="fvK" type="number" inputmode="numeric" min="1" max="3000"></label><label class="f" style="flex:1;min-width:0">Proteína (g), opcional<input id="fvP" type="number" inputmode="numeric" min="0" max="200"></label></div><p class="small muted" style="margin-bottom:10px">Usa los datos de la etiqueta. Si no los tienes, pregúntale a AG.</p><button type="button" class="btn block" data-a="favSave">Guardar y registrar hoy</button><button type="button" class="btn ghost block" style="margin-top:8px" data-a="favNew">Cancelar</button></div>';
+  else h+='<button type="button" class="btn alt block" style="margin-top:12px" data-a="favNew">Agregar mi propia comida</button>';
+  return h+'<p class="small muted" style="margin-top:10px">Las calorías son aproximadas. Registrar es opcional: si un día no lo haces, no pasa nada.</p></div>';
+}
+function mealBtns(i,m){
+  var on=favIdx(m.name)>=0;
+  return '<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn ghost sm" data-a="mealLog" data-v="'+i+'">Registrar hoy</button><button type="button" class="btn ghost sm" data-a="mealFav" data-v="'+i+'" aria-pressed="'+on+'">'+(on?'★ Favorita':'☆ Favorita')+'</button></div>';
+}
+function mealAt(el){ var m=dayMenu(ui.dday,ui.week||curWeek())[Number(el.dataset.v)]; return m&&{n:m.name,k:Math.round(m.kcal),p:Math.round(m.prot)}; }
+function comiReport(a,b){
+  var D=Object.keys(S.comi||{}).filter(function(d){ return d>=a && d<=b && S.comi[d].length; }); if(!D.length) return '';
+  var t={k:0,p:0}; D.forEach(function(d){ var x=comiSum(S.comi[d]); t.k+=x.k; t.p+=x.p; });
+  return 'Comida registrada en '+D.length+(D.length===1?' día':' días')+': promedio de '+Math.round(t.k/D.length)+' kcal y '+Math.round(t.p/D.length)+' g de proteína por día registrado. Puede faltar lo que no se anotó.';
+}
 /* ---- Estreno 2027 ---- */
 function anioTxt(){ var t=todayIso(); return t<'2027-01-01' ? 'Viene un año nuevo.' : (t<'2027-03-01' ? 'Año nuevo.' : 'Tu 2027.'); }
 function renderEstreno(){
@@ -3873,6 +3921,27 @@ function estCard(){
   return '<button type="button" class="est-c" data-a="estOpen"><span class="disp">2027</span><span><b>'+(S.meta27?esc(S.meta27):'Año nuevo, metas nuevas')+'</b><small>'+(S.meta27?'Mi meta de este año. Toca para cambiarla.':'Escribe tu meta y mira qué hay de nuevo.')+'</small></span></button>';
 }
 Object.assign(H,{
+  favGo:function(){ ui.dayView=null; ui.superOpen=false; ui.tab='dieta'; render(); var e=document.getElementById('favCard'); window.scrollTo(0,e?e.getBoundingClientRect().top+window.pageYOffset-12:0); },
+  favEdit:function(){ ui.favEdit=!ui.favEdit; render(); },
+  favNew:function(){ ui.favNew=!ui.favNew; render(); },
+  favLog:function(el){ var x=favs()[Number(el.dataset.v)]; if(x) comiAdd(x); },
+  favDel:function(el){ S.fav=favs().filter(function(x,i){ return i!==Number(el.dataset.v); }); if(!S.fav.length) ui.favEdit=false; persist(); render(); toast('Quitada de favoritas'); },
+  comiDel:function(el){ var i=Number(el.dataset.v), l=comiHoy().filter(function(x,j){ return j!==i; }); if(l.length) S.comi[todayIso()]=l; else delete S.comi[todayIso()]; persist(); render(); },
+  mealLog:function(el){ var x=mealAt(el); if(x) comiAdd(x); },
+  mealFav:function(el){
+    var x=mealAt(el); if(!x) return; var i=favIdx(x.n);
+    if(i>=0){ S.fav=favs().filter(function(y,j){ return j!==i; }); persist(); render(); toast('Quitada de favoritas'); }
+    else if(favAdd(x)){ persist(); render(); toast('Guardada en favoritas'); }
+  },
+  favSave:function(){
+    var n=$('#fvN').value.trim().replace(/\s+/g,' '), k=Math.round(Number($('#fvK').value)), g=Math.round(Number($('#fvP').value)||0);
+    if(!n){ toast('Escribe qué comiste'); return; }
+    if(!(k>=1&&k<=3000)){ toast('Escribe las calorías, de 1 a 3000'); return; }
+    if(!(g>=0&&g<=200)){ toast('Revisa la proteína: de 0 a 200 g'); return; }
+    var x={n:n,k:k,p:g}, i=favIdx(n);
+    if(i>=0) S.fav[i]=x; else if(!favAdd(x)) return;
+    ui.favNew=false; comiAdd(x);
+  },
   musOpen:function(){ ui.mus=true; ui.musW=0; render(); window.scrollTo(0,0); },
   musClose:function(){ ui.mus=false; render(); window.scrollTo(0,0); },
   musW:function(el){ ui.musW=Number(el.dataset.v); render(); },
